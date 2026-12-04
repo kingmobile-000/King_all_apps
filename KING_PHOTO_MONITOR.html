@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KING फोटो मॉनिटर</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1b1f;--mu:#6b7280;--bd:#e3e5ea;--ok:#15803d;--bad:#b91c1c;--warn:#b45309;--blue:#1d4ed8;--okb:#dcfce7;--badb:#fee2e2;--warnb:#fef3c7;--blb:#dbeafe}
+@media(prefers-color-scheme:dark){:root{--bg:#111318;--card:#1b1e26;--tx:#eceef3;--mu:#9aa1b0;--bd:#2c303b;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--blue:#93c5fd;--okb:#12301d;--badb:#3a1616;--warnb:#3a2c0f;--blb:#14233f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif;padding:10px;max-width:1100px;margin:0 auto}
+h1{font-size:19px;margin:6px 0 10px}
+h2{font-size:15px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grow{flex:1;min-width:140px}
+input,select,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+input[type=text],input[type=search]{width:100%}
+button{cursor:pointer;font-weight:700}
+button.p{background:var(--blue);color:#fff;border-color:transparent}
+button.d{background:var(--bad);color:#fff;border-color:transparent}
+button:disabled{opacity:.5;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.st{border-radius:10px;padding:8px 10px;background:var(--bg);border:1px solid var(--bd)}
+.st b{display:block;font-size:20px}
+.st span{color:var(--mu);font-size:12px}
+.st.ok{background:var(--okb)}.st.bad{background:var(--badb)}.st.warn{background:var(--warnb)}.st.bl{background:var(--blb)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tabs button{padding:6px 10px;font-size:13px}
+.tabs button.on{background:var(--blue);color:#fff;border-color:transparent}
+.it{border-top:1px solid var(--bd);padding:9px 0}
+.it:first-child{border-top:0}
+.nm{font-weight:700;word-break:break-word}
+.sk{color:var(--mu);font-size:12px}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+.t-ok{background:var(--okb);color:var(--ok)}.t-bad{background:var(--badb);color:var(--bad)}.t-warn{background:var(--warnb);color:var(--warn)}.t-bl{background:var(--blb);color:var(--blue)}
+.cnt{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;margin:4px 0}
+.cnt span{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:2px 8px}
+.th{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.th div{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:2px solid var(--bd);background:var(--bg)}
+.th div.br{border-color:var(--bad)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th a.x{position:absolute;right:0;top:0;background:var(--bad);color:#fff;font-weight:900;width:22px;height:22px;text-align:center;line-height:22px;border-radius:0 0 0 8px;cursor:pointer;text-decoration:none}
+#log{max-height:200px;overflow:auto;font-size:12.5px;font-family:ui-monospace,monospace}
+#log div{border-bottom:1px dashed var(--bd);padding:2px 0}
+.mu{color:var(--mu);font-size:13px}
+details summary{cursor:pointer;font-weight:700}
+.warnbox{background:var(--warnb);color:var(--warn);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13.5px}
+.find{position:sticky;top:0;z-index:5;border:2px solid var(--blue)}
+.find input{font-size:17px}
+.th{gap:10px}
+.th .ph{width:112px;height:auto;overflow:visible;border:0;background:none}
+.th .pic{width:112px;height:112px;border:2px solid var(--bd);border-radius:8px;overflow:hidden}
+.th .br .pic{border-color:var(--bad)}
+.th .sel .pic{border:4px solid var(--blue)}
+.th input.ck{appearance:none;-webkit-appearance:none;position:absolute;left:4px;top:4px;width:28px;height:28px;margin:0;padding:0;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.4);box-shadow:0 0 3px #000;cursor:pointer}
+.th input.ck:checked{background:var(--blue)}
+.th input.ck:checked:after{content:"✓";display:block;color:#fff;font:900 16px/22px system-ui;text-align:center}
+.th .first{position:absolute;left:4px;top:88px;background:var(--ok);color:var(--card);font-size:11px;font-weight:700;border-radius:6px;padding:0 6px}
+.th .mv{display:flex;gap:3px;margin-top:3px;width:112px;height:auto;border:0;background:none;overflow:visible}
+.mv button{flex:1;padding:3px 0;font-size:13px}
+#selbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:2px solid var(--blue);padding:10px;justify-content:center}
+body{padding-bottom:80px}
+.th .pic{user-select:none}.th .pic img{-webkit-user-drag:none}
+#ctx{position:fixed;z-index:50;display:none;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.4);padding:4px}
+#ctx button{display:block;width:100%;min-width:180px;text-align:left;border:0;color:var(--bad)}
+#box{position:fixed;z-index:40;display:none;border:1px solid var(--blue);background:rgba(59,130,246,.2);pointer-events:none}
+#pw{border:2px solid var(--bad);border-radius:12px;background:var(--card);color:var(--tx);width:min(340px,92vw)}
+#pw::backdrop{background:rgba(0,0,0,.6)}
+.dg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.dp{width:96px}
+.dp img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:3px solid var(--ok);display:block}
+.dp.x img{border-color:var(--bad);opacity:.75}
+.dp span{display:block;font-size:11px;font-weight:700;text-align:center;color:var(--ok)}
+.dp.x span{color:var(--bad)}
+</style>
+</head>
+<body>
+<h1>📸 KING फोटो मॉनिटर — Python ↔ Google Script ↔ HTML</h1>
+
+<div class="card find">
+  <div class="row"><div class="grow"><input type="search" id="q" placeholder="🔍 SKU या नाम डालकर प्रोडक्ट खोजें" autocomplete="off"></div></div>
+  <div id="pend" style="margin-top:6px;font-weight:700"></div>
+</div>
+
+<div class="card">
+  <h2>1) कनेक्शन</h2>
+  <div class="row">
+    <div class="grow"><input type="text" id="gas" placeholder="Google Script /exec लिंक"></div>
+    <div class="grow"><input type="text" id="tok" placeholder="PH_TOKEN"></div>
+    <button class="p" id="go">🔄 अभी जाँचो</button>
+    <label class="mu"><input type="checkbox" id="auto" checked> हर 30 सेकंड अपने-आप</label>
+  </div>
+  <div class="mu" id="stline" style="margin-top:6px">अभी जाँच नहीं हुई</div>
+</div>
+
+<div class="card">
+  <h2>2) Python की फोटो-फाइलें (वैकल्पिक, पर इसके बिना Python वाला हिस्सा नहीं दिखेगा)</h2>
+  <div class="mu">Add Item वाले फोल्डर से ये फाइलें चुनिए: <b>Product_Photos/photos_list.json</b> (ज़रूरी), <b>photos_online_state.json</b> और <b>photos_failed.json</b> (दोनों वैकल्पिक, एक साथ चुन सकते हैं)।</div>
+  <div class="row" style="margin-top:6px"><input type="file" id="pyf" multiple accept=".json"><span class="mu" id="pyst">कोई फाइल नहीं चुनी</span></div>
+  <div class="warnbox">ध्यान: Python अपनी Data.xlsx के "Product Photo" कॉलम की मुख्य फोटो भी गिनता है, जो photos_list.json में नहीं होती। इसलिए "Python में 0" दिखे तो हटाने से पहले Add Item में उस SKU को एक बार खुद देख लीजिए।</div>
+</div>
+
+<div class="card">
+  <h2>3) Google Script की सेहत</h2>
+  <div class="stats" id="health"><div class="mu">जाँच का इंतज़ार…</div></div>
+  <div id="healthMsg"></div>
+</div>
+
+<div class="card">
+  <h2 id="listh">4) फोटो का मिलान</h2>
+  <div class="stats" id="sum"></div>
+  <div class="row" style="margin-top:8px">
+    <button id="chk">🔗 सारे फोटो-लिंक खोलकर जाँचो (टूटे लिंक दिखेंगे)</button>
+    <span class="mu" id="chkst"></span>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="row">
+    <button class="d" id="bulk" style="display:none"></button></div>
+  <div id="list"></div>
+  <div class="row" style="margin-top:8px"><button id="more" style="display:none">और दिखाओ</button></div>
+</div>
+
+<div class="card">
+  <h2>4-अ) सेम-टू-सेम फोटो (डुप्लीकेट) साफ़ करो</h2>
+  <div class="mu">एक प्रोडक्ट में एक जैसी दिखने वाली फोटो में से सिर्फ़ पहली (आगे वाली) बचेगी। अलग डिज़ाइन की फोटो कितनी भी हों, कभी नहीं हटेंगी।</div>
+  <div class="row" style="margin-top:6px">
+    <button class="p" id="dupgo">🧬 डुप्लीकेट ढूँढो</button>
+    <select id="dlv"><option value="strict">सख्त — पक्का सेम-टू-सेम (सुझाया)</option><option value="loose">थोड़ा ढीला — मिलती-जुलती भी</option></select>
+    <label class="mu"><input type="checkbox" id="autod"> नई डुप्लीकेट मिलते ही अपने-आप हटाओ</label>
+    <span class="mu" id="dupst"></span>
+  </div>
+  <div id="dupbox" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <h2>4-ब) फोटो बार-बार लौट तो नहीं रही? (जाँच)</h2>
+  <div id="rebox"></div>
+</div>
+
+<div class="card">
+  <h2>5) हाल के बदलाव (अपने-आप दर्ज)</h2>
+  <div id="log"><div class="mu">अभी कुछ नहीं</div></div>
+</div>
+
+<div class="mu" id="savemsg" style="position:fixed;right:8px;top:70px;z-index:20;background:var(--warnb);color:var(--warn);border-radius:8px;padding:4px 10px;display:none"></div>
+<input type="file" id="addf" accept="image/*" multiple hidden>
+<div class="row" id="selbar" style="display:none">
+  <b id="seln"></b><button class="d" id="seldel">🗑 चुनी हुई हटाओ</button><button id="selclr">चुनाव हटाओ</button>
+</div>
+
+<div id="ctx"><button type="button" id="ctxdel"></button></div>
+<div id="box"></div>
+<dialog id="pw">
+  <form id="pwf" autocomplete="off">
+    <p><b>DELETE करने के लिए पासवर्ड डालें</b></p>
+    <input type="password" id="pwin" autocomplete="new-password" style="width:100%">
+    <p id="pwerr" style="color:var(--bad);min-height:20px;margin:6px 0"></p>
+    <div class="row"><button class="d">OK</button><button type="button" id="pwno">Cancel</button></div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var DEF_GAS="https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec";
+var DEF_TOK="KING-PHOTO-2026";
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+$("gas").value=ls("kpm_gas")||DEF_GAS;$("tok").value=ls("kpm_tok")||DEF_TOK;
+$("gas").onchange=function(){ls("kpm_gas",this.value.trim())};$("tok").onchange=function(){ls("kpm_tok",this.value.trim())};
+
+var S={items:[],byKey:{},itemsV:"",diag:null,py:null,state:null,failed:null,broken:{},checked:{},tab:"all",shown:100,prev:null,busy:false,sel:{},writing:false,gen:0,chkRun:false};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function now(){var d=new Date();return d.toLocaleTimeString("hi-IN")}
+function log(t,cls){var l=$("log");if(l.firstChild&&l.firstChild.className==="mu")l.innerHTML="";var d=document.createElement("div");d.innerHTML="<b>"+now()+"</b> "+t;if(cls)d.style.color=cls;l.insertBefore(d,l.firstChild);while(l.childNodes.length>200)l.removeChild(l.lastChild)}
+function normSku(s){s=String(s==null?"":s).trim();if(/^\d+\.0+$/.test(s))s=s.replace(/\.0+$/,"");return s}
+/* GS के photoRowKey_ जैसा: SKU हो तो S:SKU, वरना N:Item */
+function rowKey(o){var sku=String(o.SKU==null?"":o.SKU).trim(),q=String(o.Qty==null?"":o.Qty);if(!sku&&q!==""&&["Yes","NO","Hai","Nahi hai"].indexOf(q)<0)sku=q.trim();if(sku)return"S:"+sku;return o.Item?"N:"+o.Item:""}
+function urlId(u){var m=/\/d\/([^=\/?]+)/.exec(u)||/[?&]id=([^&]+)/.exec(u);return m?m[1]:u}
+function photosOf(o){return String(o.Photo||"").split("|").map(function(x){return x.trim()}).filter(Boolean)}
+function thumb(u,w){return String(u).replace(/=w\d+$/,"=w"+w)}
+
+function gasUrl(q){var g=$("gas").value.trim();return g+(g.indexOf("?")<0?"?":"&")+q+"&t="+Date.now()}
+function getJ(q){return fetch(gasUrl(q),{cache:"no-store"}).then(function(r){return r.json()})}
+function post(o){return fetch($("gas").value.trim(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json()})}
+
+/* ---------- Python files ---------- */
+$("pyf").onchange=function(){
+  var files=[].slice.call(this.files||[]);S.py=null;S.state=null;S.failed=null;var n=0,names=[];
+  if(!files.length){$("pyst").textContent="कोई फाइल नहीं चुनी";render();return}
+  files.forEach(function(f){var r=new FileReader();r.onload=function(){
+    try{var j=JSON.parse(r.result);var nm=f.name.toLowerCase();
+      if(nm.indexOf("photos_list")>=0){S.py={};Object.keys(j).forEach(function(k){S.py[normSku(k)]=(j[k]||[]).filter(Boolean)});names.push("photos_list ("+Object.keys(S.py).length+" SKU)")}
+      else if(nm.indexOf("online_state")>=0){S.state={};Object.keys(j).forEach(function(k){S.state[normSku(k)]=j[k]||{}});names.push("online_state ("+Object.keys(S.state).length+")")}
+      else if(nm.indexOf("failed")>=0){S.failed={};Object.keys(j).forEach(function(k){S.failed[normSku(k)]=j[k]||{}});names.push("failed ("+Object.keys(S.failed).length+")")}
+      else names.push(f.name+" (पहचानी नहीं)")
+    }catch(e){names.push(f.name+" ✖ पढ़ नहीं पाया")}
+    if(++n===files.length){$("pyst").textContent=names.join(" · ");render()}};r.readAsText(f)});
+};
+
+/* ---------- सर्वर से लाना ---------- */
+function refresh(){
+  if(S.busy)return;S.busy=true;var gen=S.gen;$("go").disabled=true;$("stline").textContent="सर्वर से माँग रहे हैं…";
+  var t0=Date.now();
+  getJ("action=items&v=").then(function(d){
+    if(!d||!d.ok||!d.items)throw new Error((d&&d.error)||"गलत जवाब");
+    if(gen!==S.gen)return;
+    var items=d.items.filter(function(o){return o&&o.Item&&String(o.Item).indexOf("~~")!==0});
+    var snap={};items.forEach(function(o){var k=rowKey(o);if(k)snap[k]=photosOf(o).map(urlId).join("|")});
+    if(S.prev){
+      var ch=0;Object.keys(snap).forEach(function(k){if(snap[k]!==S.prev[k]){var a=S.prev[k]?S.prev[k].split("|").length:0,b=snap[k]?snap[k].split("|").length:0;ch++;if(ch<=30)log("सर्वर पर बदला: <b>"+esc(k.slice(2))+"</b> — फोटो "+a+" → "+b,b>a?"var(--ok)":(b<a?"var(--warn)":""))}});
+      Object.keys(S.prev).forEach(function(k){if(!(k in snap))log("सर्वर से आइटम हटा: "+esc(k.slice(2)),"var(--bad)")});
+      if(ch>30)log("…और "+(ch-30)+" बदलाव");
+    }
+    if(S.prev)try{watchNew(snap,S.prev,items)}catch(e){}
+    S.prev=snap;S.items=items;S.itemsV=d.v;S.byKey={};items.forEach(function(o){var k=rowKey(o);if(k)S.byKey[k]=o});overlay();
+    $("stline").innerHTML="✅ सर्वर से "+items.length+" आइटम आए ("+(Date.now()-t0)+" ms) · version <b>"+esc(d.v)+"</b> · "+now();
+    return getJ("action=photodiag&token="+encodeURIComponent($("tok").value.trim())).then(function(h){S.diag=h}).catch(function(){S.diag={ok:false,error:"photodiag नहीं मिला"}});
+  }).catch(function(e){
+    $("stline").innerHTML="<span style='color:var(--bad)'>❌ सर्वर से नहीं जुड़ पाया: "+esc(e.message||e)+"</span>";log("सर्वर से जुड़ नहीं पाया: "+esc(e.message||e),"var(--bad)");
+  }).then(function(){S.busy=false;$("go").disabled=false;render();if($("autod").checked)dupScan(false)});
+}
+$("go").onclick=refresh;
+setInterval(function(){if($("auto").checked&&!document.hidden)refresh()},30000);
+
+/* ---------- लिंक जाँच ---------- */
+$("chk").onclick=function(){
+  if(S.chkRun)return;S.chkRun=true;S.broken={};S.checked={};
+  var urls=[];S.items.forEach(function(o){photosOf(o).forEach(function(u){urls.push(u)})});
+  var total=urls.length,done=0,bad=0,i=0;if(!total){S.chkRun=false;$("chkst").textContent="कोई फोटो-लिंक नहीं";return}
+  function step(){if(i>=urls.length)return;var u=urls[i++],im=new Image(),fin=false;
+    function end(ok){if(fin)return;fin=true;S.checked[u]=1;if(!ok){S.broken[u]=1;bad++}done++;$("chkst").textContent="जाँच: "+done+"/"+total+" · टूटे: "+bad;
+      if(done===total){S.chkRun=false;log("लिंक जाँच पूरी: "+total+" में "+bad+" टूटे",bad?"var(--bad)":"var(--ok)");render()}else step()}
+    im.onload=function(){end(true)};im.onerror=function(){end(false)};setTimeout(function(){end(false)},15000);im.src=thumb(u,40)}
+  for(var c=0;c<8;c++)step();
+};
+
+/* ---------- मिलान ---------- */
+function analyse(){
+  var rows=[],seen={};
+  S.items.forEach(function(o){
+    var key=rowKey(o);if(!key)return;var sku=normSku(o.SKU);var ph=photosOf(o);
+    var py=S.py?(S.py[sku]||null):null,pyN=S.py?(py?py.length:0):null;
+    var st=S.state?(S.state[sku]||null):null,stIds=st&&st.urls?st.urls.map(urlId):null;
+    var fl=S.failed?(S.failed[sku]||null):null;
+    var brk=ph.filter(function(u){return S.broken[u]}).length;
+    var tags=[],lv=0; /* lv: 0 ठीक,1 सूचना,2 चेतावनी,3 गड़बड़ */
+    if(fl){tags.push(["bad","❌ Python ने भेजना छोड़ दिया"]);lv=3}
+    if(S.py){
+      if(pyN===0&&ph.length>0){tags.push(["warn","⚠ सर्वर/HTML पर "+ph.length+", Python में 0"]);lv=Math.max(lv,2)}
+      else if(pyN>0&&ph.length===0){tags.push(["bl","⏳ Python में "+pyN+", सर्वर पर 0 (पहुँची नहीं)"]);lv=Math.max(lv,2)}
+      else if(pyN>0&&pyN!==ph.length){tags.push(["warn","≠ गिनती अलग (Python "+pyN+", सर्वर "+ph.length+")"]);lv=Math.max(lv,2)}
+      else if(pyN>0){tags.push(["ok","✅ मिल रही है"])}
+    }
+    if(stIds&&ph.length){var a=stIds.slice().sort().join("|"),b=ph.map(urlId).sort().join("|");if(a!==b){tags.push(["warn","🔀 सर्वर की फोटो Python की भेजी हुई से अलग (HTML/किसी और से बदली)"]);lv=Math.max(lv,2)}}
+    if(brk){tags.push(["bad","🔗 "+brk+" लिंक टूटे"]);lv=3}
+    if(!S.py&&ph.length&&!brk)tags.push(["ok","सर्वर पर "+ph.length+" फोटो"]);
+    rows.push({o:o,key:key,sku:sku,ph:ph,pyN:pyN,py:py,tags:tags,lv:lv,fl:fl,stN:stIds?stIds.length:null});seen[sku]=1;
+  });
+  var ghost=[];
+  if(S.py)Object.keys(S.py).forEach(function(k){if(!seen[k]&&S.py[k].length)ghost.push(k)});
+  return{rows:rows,ghost:ghost};
+}
+function filt(a){
+  var q=$("q").value.trim().toLowerCase(),t=S.tab;
+  if(q){
+    var score=function(r){var k=String(r.sku||r.key.slice(2)).toLowerCase();return k===q?0:(k.indexOf(q)===0?1:(k.indexOf(q)>=0?2:(String(r.o.Item).toLowerCase().indexOf(q)>=0?3:9)))};
+    return a.rows.filter(function(r){return score(r)<9}).sort(function(x,y){return score(x)-score(y)});
+  }
+  return a.rows.filter(function(r){
+    if(t==="ph")return r.ph.length>0;
+    if(t==="prob")return r.lv>=2;
+    if(t==="orph")return S.py&&r.pyN===0&&r.ph.length>0;
+    if(t==="unsent")return S.py&&r.pyN>0&&r.ph.length===0;
+    if(t==="broken")return r.ph.some(function(u){return S.broken[u]});
+    return true;
+  });
+}
+function stat(cls,n,l){return"<div class='st "+cls+"'><b>"+n+"</b><span>"+l+"</span></div>"}
+
+function renderHealth(){
+  var h=S.diag,el=$("health"),m=$("healthMsg");m.innerHTML="";
+  if(!h||!h.ok){el.innerHTML="<div class='mu'>"+(h?esc(h.error||"photodiag का जवाब नहीं आया"):"जाँच का इंतज़ार…")+"</div>";if(h)m.innerHTML="<div class='warnbox'>GS में <b>photodiag</b> नहीं मिला या token गलत है। फोटो-मिलान फिर भी नीचे काम करेगा।</div>";return}
+  var ib=h.ib||{},w=[];
+  el.innerHTML=stat("bl",h.items,"Items शीट में आइटम")+stat("ok",h.withPhoto,"जिनमें फोटो है")+stat("",h.driveLive,"Drive (KING_PHOTOS) फाइलें")+stat(h.driveTrash?"warn":"",h.driveTrash,"Trash में फोटो")+stat(h.badPhotoLinks?"bad":"",h.badPhotoLinks,"गलत फोटो-लिंक")+stat(ib.photo!=null?"":"",ib.photo==null?"-":ib.photo,"बैकअप में फोटो")+stat(ib.guardTrigger?"ok":"bad",ib.guardTrigger?"चालू":"बंद","हर 10 मिनट जाँच")+stat(ib.dailyTrigger?"ok":"warn",ib.dailyTrigger?"चालू":"बंद","रोज़ का Drive बैकअप");
+  if(!ib.guardTrigger)w.push("हर 10 मिनट की सुरक्षा-जाँच बंद है — GS editor में <b>itemsGuardInstall</b> एक बार Run कीजिए।");
+  if(h.badPhotoLinks)w.push(h.badPhotoLinks+" आइटम में ऐसा फोटो-लिंक है जो हमारे Drive का नहीं है।");
+  if(ib.miss&&ib.miss.count)w.push("Drive में "+ib.miss.count+" फोटो-फाइल मिल नहीं रही"+(ib.miss.names&&ib.miss.names.length?": "+esc(ib.miss.names.join(", ")):"")+"।");
+  if(ib.last)w.push("<span class='mu'>पिछली सुरक्षा-जाँच: "+esc(ib.last.t||"")+" — "+ib.last.checked+" फाइल जाँची, "+ib.last.untrashed+" Trash से वापस निकालीं</span>");
+  m.innerHTML=w.map(function(x){return"<div class='warnbox'>"+x+"</div>"}).join("");
+}
+
+function render(){
+  renderHealth();
+  var a=analyse(),rows=a.rows;
+  var tot=rows.length,withPh=rows.filter(function(r){return r.ph.length}).length,totPh=rows.reduce(function(s,r){return s+r.ph.length},0);
+  var orph=S.py?rows.filter(function(r){return r.pyN===0&&r.ph.length>0}):[],unsent=S.py?rows.filter(function(r){return r.pyN>0&&r.ph.length===0}):[];
+  var mism=S.py?rows.filter(function(r){return r.pyN>0&&r.ph.length>0&&r.pyN!==r.ph.length}):[];
+  var okN=rows.filter(function(r){return r.lv===0&&r.ph.length}).length,brokenN=Object.keys(S.broken).length;
+  $("sum").innerHTML=stat("bl",tot,"कुल आइटम (सर्वर)")+stat("ok",withPh,"फोटो वाले आइटम")+stat("",totPh,"कुल फोटो (HTML में दिखेंगी)")+
+    (S.py?stat(orph.length?"warn":"ok",orph.length,"सर्वर पर है, Python में 0")+stat(unsent.length?"warn":"ok",unsent.length,"Python में है, सर्वर पर नहीं")+stat(mism.length?"warn":"ok",mism.length,"गिनती अलग")+stat(S.failed&&Object.keys(S.failed).length?"bad":"",S.failed?Object.keys(S.failed).length:"-","Python ने छोड़ीं (failed)")+(a.ghost.length?stat("warn",a.ghost.length,"Python में हैं पर सर्वर पर आइटम ही नहीं"):""):"")+
+    (Object.keys(S.checked).length?stat(brokenN?"bad":"ok",brokenN,"टूटे फोटो-लिंक"):"");
+  var tabs=[["all","सब ("+tot+")"],["ph","फोटो वाले ("+withPh+")"],["prob","समस्या वाले ("+rows.filter(function(r){return r.lv>=2}).length+")"]];
+  if(S.py){tabs.push(["orph","Python में 0, सर्वर पर है ("+orph.length+")"]);tabs.push(["unsent","Python में है, सर्वर पर नहीं ("+unsent.length+")"])}
+  if(brokenN)tabs.push(["broken","टूटे लिंक ("+rows.filter(function(r){return r.ph.some(function(u){return S.broken[u]})}).length+")"]);
+  $("tabs").innerHTML=tabs.map(function(t){return"<button data-t='"+t[0]+"' class='"+(S.tab===t[0]?"on":"")+"'>"+t[1]+"</button>"}).join("");
+  var bb=$("bulk");
+  if(S.py&&orph.length){bb.style.display="";bb.textContent="🗑 Python में 0 वाले "+orph.length+" आइटम की फोटो सर्वर से हटाओ";bb.onclick=function(){bulkDel(orph)}}else bb.style.display="none";
+  var list=filt(a),sh=list.slice(0,S.shown),h="";
+  sh.forEach(function(r){
+    var o=r.o;
+    h+="<div class='it'><div class='nm'>"+esc(o.Item)+"</div><div class='sk'>SKU: "+esc(r.sku||"—")+" · कुंजी: "+esc(r.key)+"</div>";
+    h+="<div class='cnt'><span>🌐 सर्वर/HTML: <b>"+r.ph.length+"</b></span>"+(S.py?"<span>🐍 Python: <b>"+r.pyN+"</b></span>":"")+(r.stN!=null?"<span>📤 Python ने भेजी: <b>"+r.stN+"</b></span>":"")+"</div>";
+    r.tags.forEach(function(t){h+="<span class='tag t-"+t[0]+"'>"+esc(t[1])+"</span>"});
+    if(r.fl)h+="<div class='mu'>Python का कारण: "+esc(r.fl.why||"")+" ("+esc(r.fl.at||"")+")</div>";
+    if(r.ph.length){h+="<div class='th'>";r.ph.forEach(function(u,i){
+      var on=!!S.sel[selKey(r.key,u)],d=" data-k='"+esc(r.key)+"' data-u='"+esc(urlId(u))+"'";
+      h+="<div class='ph"+(S.broken[u]?" br":"")+(on?" sel":"")+"'><div class='pic'><a href='"+esc(thumb(u,1000))+"' target='_blank'><img loading='lazy' src='"+esc(thumb(u,240))+"'></a></div>";
+      h+="<input type='checkbox' class='ck' title='चुनें'"+d+(on?" checked":"")+"><a class='x' title='यह फोटो हटाओ'"+d+">×</a>"+(i===0?"<span class='first'>सबसे आगे</span>":"");
+      h+="<div class='mv'><button data-mv='left' title='एक कदम आगे'"+d+(i===0?" disabled":"")+">◀</button><button data-mv='top' title='सबसे आगे करो'"+d+(i===0?" disabled":"")+">⭐</button><button data-mv='right' title='एक कदम पीछे'"+d+(i===r.ph.length-1?" disabled":"")+">▶</button></div></div>"});h+="</div>"}
+    h+="<div class='row'><button class='p' data-add='"+esc(r.key)+"'>➕ फोटो जोड़ो</button>";
+    if(r.ph.length)h+="<button data-pick='"+esc(r.key)+"'>⭕ सब चुनो</button><button class='d' data-all='"+esc(r.key)+"'>🗑 सारी हटाओ</button>";
+    h+="</div>";
+    h+="</div>";
+  });
+  if(a.ghost.length&&S.tab==="all"&&!$("q").value.trim())h+="<div class='it'><div class='nm'>Python में फोटो हैं पर सर्वर पर आइटम नहीं मिला</div><div class='sk'>"+esc(a.ghost.slice(0,60).join(", "))+(a.ghost.length>60?" …":"")+"</div></div>";
+  var q=$("q").value.trim();$("listh").textContent=q?"खोज का नतीजा: "+list.length+" प्रोडक्ट":"4) फोटो का मिलान";
+  selBar();
+  $("list").innerHTML=h||"<div class='mu'>कुछ नहीं मिला</div>";
+  $("more").style.display=list.length>S.shown?"":"none";$("more").textContent="और दिखाओ ("+(list.length-S.shown)+" बाकी)";
+  renderDups();renderRe();
+}
+$("tabs").onclick=function(e){var b=e.target.closest("button[data-t]");if(!b)return;S.tab=b.getAttribute("data-t");S.shown=100;render()};
+$("q").oninput=function(){S.shown=100;render();if(this.value.trim())$("listh").scrollIntoView({block:"start"});window.scrollBy(0,-80)};
+$("more").onclick=function(){S.shown+=100;render()};
+
+/* ---------- हटाना ---------- */
+function setPhotos(key,list){
+  S.gen++;
+  return post({action:"photoset",token:$("tok").value.trim(),key:key,photos:list}).then(function(d){
+    if(!d||!d.ok||!Array.isArray(d.photos)){var e=new Error((d&&d.error)||"सर्वर ने मना किया");e.final=!!(d&&d.error);throw e}
+    S.gen++;var o=S.byKey[key];if(o){o.Photo=d.photos.join("|")}if(S.prev)S.prev[key]=d.photos.map(urlId).join("|");return d});
+}
+/* सर्वर की ताज़ा सूची, ताकि दूसरे फोन का बदलाव न मिटे */
+function freshPhotos(key){
+  return getJ("action=items&v=").then(function(d){
+    if(!d||!d.ok||!d.items)throw new Error("ताज़ा सूची नहीं मिली");
+    var o=d.items.filter(function(x){return x&&x.Item&&String(x.Item).indexOf("~~")!==0&&rowKey(x)===key}).pop();
+    if(!o){var e=new Error("आइटम सर्वर पर नहीं मिला");e.final=true;throw e}
+    return photosOf(o)});
+}
+/* ---------- अधूरे काम की कतार: फोन में सेव रहती है ---------- */
+var Q=[],db=null,running=false,retryT=null,seq=0;
+function idb(mode,fn){
+  return new Promise(function(res){
+    if(!db)return res(false);
+    try{var t=db.transaction("q",mode),r=fn(t.objectStore("q"));t.oncomplete=function(){res(r&&r.result!==undefined?r.result:true)};t.onerror=t.onabort=function(){res(false)}}catch(e){res(false)}
+  });
+}
+function openDb(){
+  return new Promise(function(res){
+    try{var r=indexedDB.open("kpm_queue",1);r.onupgradeneeded=function(){r.result.createObjectStore("q",{keyPath:"id"})};
+      r.onsuccess=function(){db=r.result;res()};r.onerror=function(){res()}}catch(e){res()}
+  });
+}
+function loadQ(){return idb("readonly",function(st){return st.getAll()}).then(function(a){if(Array.isArray(a))Q=a.sort(function(x,y){return x.id<y.id?-1:1})})}
+function saveOp(op){return idb("readwrite",function(st){st.put(op)}).then(function(ok){if(!ok)log("⚠ इस ब्राउज़र में काम सेव नहीं हो पा रहा — सेव पूरा होने तक पेज बंद मत कीजिए","var(--bad)")})}
+function push(op){op.id=Date.now()+"-"+(1000+seq++)+"-"+Math.random().toString(36).slice(2,6);Q.push(op);saveOp(op).then(run);overlay();render()}
+/* काम को सूची पर लगाना (दोबारा लगाने पर भी नतीजा वही) */
+function applyOp(op,ph){
+  if(op.type==="dedupe"){var sn={};return ph.filter(function(u){var i=urlId(u);if(op.ids.indexOf(i)>=0||sn[i])return false;sn[i]=1;return true})}
+  if(op.type==="remove")return ph.filter(function(u){return op.ids.indexOf(urlId(u))<0});
+  if(op.type==="order"){var pos=function(u){var i=op.ids.indexOf(urlId(u));return i<0?op.ids.length:i};
+    return ph.map(function(u,i){return[u,i]}).sort(function(a,b){return pos(a[0])-pos(b[0])||a[1]-b[1]}).map(function(x){return x[0]})}
+  return ph;
+}
+function overlay(){Q.forEach(function(op){var o=S.byKey[op.key];if(o&&op.type!=="add")o.Photo=applyOp(op,photosOf(o)).join("|")})}
+function sendOp(op){
+  return freshPhotos(op.key).then(function(old){
+    var oldIds=old.map(urlId);
+    if(op.type!=="add")return setPhotos(op.key,applyOp(op,old)).then(function(){});
+    /* पिछली बार भेज दी थी पर जवाब नहीं मिला था: दोबारा मत जोड़ो */
+    if(op.base&&oldIds.filter(function(i){return op.base.indexOf(i)<0}).length>=op.datas.length)return;
+    if(old.length+op.datas.length>10){var e=new Error("एक प्रोडक्ट में 10 से ज़्यादा फोटो नहीं");e.final=true;throw e}
+    op.base=oldIds;
+    return saveOp(op).then(function(){return setPhotos(op.key,old.concat(op.datas))}).then(function(d){
+      var ids=d.photos.map(urlId);
+      if(d.photos.length<old.length+op.datas.length||!d.photos.every(function(u){return /^https:/.test(u)})){var e=new Error("Google Script ने नई फोटो पूरी नहीं ली");e.final=true;throw e}});
+  });
+}
+function showPend(){
+  var add=0,del=0,ord=0,bytes=0;Q.forEach(function(op){
+    if(op.type==="add"){add+=op.datas.length;op.datas.forEach(function(d){bytes+=d.length})}else if(op.type==="remove"||op.type==="dedupe")del+=(op.ids.length||1);else ord++});
+  var el=$("pend"),p=[];
+  if(add)p.push("जोड़नी "+add+" फोटो ("+(bytes/1048576).toFixed(1)+" MB)");if(del)p.push("हटानी "+del+" फोटो");if(ord)p.push("क्रम बदलाव "+ord);
+  el.style.color=Q.length?"var(--warn)":"var(--ok)";
+  el.textContent=Q.length?"⏳ "+Q.length+" काम सेव होना बाकी: "+p.join(" · ")+(navigator.onLine===false?" · 📴 नेट बंद":" · पेज खुला रखिए"):"✅ कुछ बाकी नहीं";
+}
+window.addEventListener("offline",showPend);window.addEventListener("online",showPend);
+setInterval(showPend,1000);
+function status(t){$("stline").textContent=t;$("savemsg").textContent=t;$("savemsg").style.display="none";showPend()}
+function run(){
+  if(running)return;
+  if(!Q.length){S.writing=false;return}
+  clearTimeout(retryT);
+  if(navigator.onLine===false){status("📴 नेट नहीं है — "+Q.length+" काम फोन में सेव हैं, नेट आते ही होंगे");return}
+  running=true;S.writing=true;
+  var one=function(){
+    return loadQ().then(function(){ /* दूसरे टैब ने कर दिया हो तो दोबारा नहीं */
+      var op=Q[0];if(!op)return;
+      status("⏳ पीछे सेव हो रहा है ("+Q.length+" बाकी)…");S.gen++;
+      var done=function(){Q=Q.filter(function(x){return x.id!==op.id});return idb("readwrite",function(st){st["delete"](op.id)})};
+      return sendOp(op).then(function(){log("सेव हुआ: "+esc(nameOf(op.key)),"var(--ok)");return done()},function(e){
+        if(!e.final)throw e;
+        log("सेव नहीं हुआ: "+esc(nameOf(op.key))+" — "+esc(e.message),"var(--bad)");alert("काम नहीं हुआ: "+nameOf(op.key)+"\n"+e.message);return done()});
+    });
+  };
+  var p=navigator.locks?navigator.locks.request("kpm_queue",one):one();
+  p.then(function(){
+    running=false;overlay();render();
+    if(Q.length)run();else{S.writing=false;status("✅ सब सेव हो गया · "+now());refresh()}
+  },function(){
+    running=false;S.writing=false;status("📴 सर्वर तक नहीं पहुँचे — "+Q.length+" काम सेव हैं, 10 सेकंड में फिर कोशिश");
+    retryT=setTimeout(run,10000);refresh();
+  });
+}
+window.addEventListener("online",run);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)run()});
+function nameOf(key){var o=S.byKey[key];return o?o.Item:key}
+function selKey(k,u){return k+"\n"+urlId(u)}
+function selBar(){
+  var have={};S.items.forEach(function(o){var k=rowKey(o);photosOf(o).forEach(function(u){have[selKey(k,u)]=1})});
+  Object.keys(S.sel).forEach(function(x){if(!have[x])delete S.sel[x]});
+  var n=Object.keys(S.sel).length;$("selbar").style.display=n?"flex":"none";$("seln").textContent=n+" फोटो चुनी हैं";
+}
+function removeIds(key,ids){
+  recDel(key,ids.map(function(i){return{i:i}}));
+  ids.forEach(function(i){delete S.sel[key+"\n"+i]});
+  push({type:"remove",key:key,ids:ids});
+}
+var DEL_PASS="8112334607",pwDone=null;
+function askDelete(msg,fn){
+  if($("pw").open||!confirm(msg))return;
+  pwDone=fn;$("pwin").value="";$("pwerr").textContent="";$("pw").showModal();$("pwin").focus();
+}
+$("pwf").onsubmit=function(e){
+  e.preventDefault();
+  if($("pwin").value!==DEL_PASS){$("pwerr").textContent="गलत पासवर्ड";$("pwin").value="";$("pwin").focus();return}
+  var fn=pwDone;pwDone=null;$("pw").close();if(fn)fn();
+};
+$("pwno").onclick=function(){pwDone=null;$("pw").close()};
+$("pw").addEventListener("cancel",function(){pwDone=null});
+function delSelected(){
+  var g={},n=0;Object.keys(S.sel).forEach(function(x){var p=x.split("\n");(g[p[0]]=g[p[0]]||[]).push(p[1]);n++});
+  var keys=Object.keys(g);
+  if(!n)return;
+  askDelete(n+" चुनी हुई फोटो हटानी हैं?\n\n"+keys.slice(0,10).map(function(k){return nameOf(k)+" — "+g[k].length}).join("\n")+(keys.length>10?"\n…":""),function(){keys.forEach(function(k){removeIds(k,g[k])})});
+}
+$("seldel").onclick=delSelected;
+$("selclr").onclick=function(){S.sel={};render()};
+function move(key,id,how){
+  var o=S.byKey[key];if(!o)return;var ids=photosOf(o).map(urlId),i=ids.indexOf(id);
+  var j=how==="top"?0:(how==="left"?i-1:i+1);if(i<0||j<0||j>=ids.length)return;
+  ids.splice(i,1);ids.splice(j,0,id);push({type:"order",key:key,ids:ids});
+}
+/* ---------- फोटो जोड़ना ---------- */
+function shrink(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var x=c.getContext("2d");
+      x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.82))};
+    im.onerror=function(){URL.revokeObjectURL(url);rej(new Error(file.name+" खुल नहीं पाई (JPG या PNG चुनें)"))};im.src=url});
+}
+function addPhotos(key,files){
+  Promise.all(files.map(shrink)).then(function(datas){push({type:"add",key:key,datas:datas})}).catch(function(e){alert(e.message)});
+}
+var addKey=null;
+$("addf").onchange=function(){var f=[].slice.call(this.files||[]);this.value="";if(f.length&&addKey)addPhotos(addKey,f)};
+$("list").onchange=function(e){
+  var c=e.target;if(!c.classList.contains("ck"))return;
+  var x=c.getAttribute("data-k")+"\n"+c.getAttribute("data-u");
+  if(c.checked)S.sel[x]=1;else delete S.sel[x];c.parentNode.classList.toggle("sel",c.checked);selBar();
+};
+$("list").onclick=function(e){
+  var t=e.target.closest("a.x,button");if(!t)return;
+  var k=t.getAttribute("data-k"),u=t.getAttribute("data-u");
+  if(t.classList.contains("x")){askDelete("यह एक फोटो सर्वर से हटानी है?\n"+nameOf(k),function(){removeIds(k,[u])})}
+  else if(t.hasAttribute("data-mv"))move(k,u,t.getAttribute("data-mv"));
+  else if(t.hasAttribute("data-add")){addKey=t.getAttribute("data-add");$("addf").click()}
+  else if(t.hasAttribute("data-pick")){var p=t.getAttribute("data-pick");photosOf(S.byKey[p]||{}).forEach(function(x){S.sel[selKey(p,x)]=1});render()}
+  else if(t.hasAttribute("data-all")){var a=t.getAttribute("data-all"),n=photosOf(S.byKey[a]||{}).length;
+    var ids=photosOf(S.byKey[a]||{}).map(urlId);
+    askDelete("इस आइटम की सारी "+n+" फोटो सर्वर से हटानी हैं?\n"+nameOf(a)+"\n\n(Drive की फाइलें भी Trash में चली जाएँगी)",function(){removeIds(a,ids)})}
+};
+function bulkDel(list){
+  askDelete(list.length+" आइटम की फोटो सर्वर से हटेंगी (जिनकी Python में 0 दिख रही है)।\n\nआगे बढ़ें?",function(){list.forEach(function(r){removeIds(r.key,r.ph.map(urlId))})});
+}
+
+/* ---------- माउस से चुनना: क्लिक, खींचकर डिब्बा, राइट-क्लिक DELETE, Delete बटन ---------- */
+var drag=null,skipClick=false;
+function setSel(ph,on){
+  var c=ph.querySelector("input.ck");if(!c)return;
+  var x=c.getAttribute("data-k")+"\n"+c.getAttribute("data-u");
+  if(on)S.sel[x]=1;else delete S.sel[x];c.checked=on;ph.classList.toggle("sel",on);
+}
+function allPh(){return [].slice.call($("list").querySelectorAll(".ph"))}
+function mouseUser(){return window.matchMedia("(pointer:fine)").matches}
+function hideMenu(){$("ctx").style.display="none"}
+document.addEventListener("mousedown",function(e){
+  if(!$("ctx").contains(e.target))hideMenu();
+  skipClick=false;
+  if(e.button!==0||!$("list").parentNode.contains(e.target)||e.target.closest("button,input,label,a.x"))return;
+  drag={x:e.clientX,y:e.clientY+window.scrollY,on:false,keep:Object.assign({},S.sel),ctrl:e.ctrlKey||e.metaKey};
+  e.preventDefault();
+});
+document.addEventListener("mousemove",function(e){
+  if(!drag)return;
+  var y0=drag.y-window.scrollY;
+  if(!drag.on&&Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-y0)<6)return;
+  drag.on=true;
+  var l=Math.min(drag.x,e.clientX),r=Math.max(drag.x,e.clientX),t=Math.min(y0,e.clientY),b=Math.max(y0,e.clientY),s=$("box").style;
+  s.display="block";s.left=l+"px";s.top=t+"px";s.width=(r-l)+"px";s.height=(b-t)+"px";
+  allPh().forEach(function(ph){
+    var q=ph.querySelector(".pic").getBoundingClientRect(),c=ph.querySelector("input.ck");
+    var hit=q.right>l&&q.left<r&&q.bottom>t&&q.top<b;
+    var was=drag.ctrl&&!!drag.keep[c.getAttribute("data-k")+"\n"+c.getAttribute("data-u")];
+    setSel(ph,hit||was);
+  });
+  selBar();
+});
+document.addEventListener("mouseup",function(){
+  if(drag&&drag.on)skipClick=true;
+  drag=null;$("box").style.display="none";
+});
+$("list").addEventListener("click",function(e){
+  var pic=e.target.closest(".pic");
+  if(skipClick){skipClick=false;e.preventDefault();return}
+  if(!pic||!mouseUser())return;
+  e.preventDefault();
+  var ph=pic.parentNode;setSel(ph,!ph.classList.contains("sel"));selBar();
+});
+$("list").addEventListener("dblclick",function(e){
+  var a=e.target.closest(".pic a");if(a&&mouseUser())window.open(a.href,"_blank");
+});
+$("list").addEventListener("contextmenu",function(e){
+  var ph=e.target.closest(".ph");if(!ph)return;
+  e.preventDefault();
+  if(!ph.classList.contains("sel")){S.sel={};allPh().forEach(function(p){setSel(p,false)});setSel(ph,true)}
+  selBar();
+  var m=$("ctx");$("ctxdel").textContent="🗑 DELETE ("+Object.keys(S.sel).length+" फोटो)";
+  m.style.display="block";
+  m.style.left=Math.max(0,Math.min(e.clientX,window.innerWidth-m.offsetWidth-6))+"px";
+  m.style.top=Math.max(0,Math.min(e.clientY,window.innerHeight-m.offsetHeight-6))+"px";
+});
+$("ctxdel").onclick=function(){hideMenu();delSelected()};
+window.addEventListener("scroll",hideMenu);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")hideMenu();
+  if(e.key==="Delete"&&!$("pw").open&&!/^(text|search|password)$/.test((document.activeElement||{}).type||"")){hideMenu();delSelected()}
+});
+
+/* ---------- सेम-टू-सेम फोटो (डुप्लीकेट) और बार-बार लौटने की जाँच ---------- */
+function lj(k,d){try{var v=JSON.parse(ls(k)||"");return v==null?d:v}catch(e){return d}}
+function sj(k,v){ls(k,JSON.stringify(v))}
+var HC=lj("kpm_hc",{}),HF={},hcT=null,PC=[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4];
+S.autoSig={};S.dupRun=false;S.dupSeen=false;
+var KIND={same_file:"वही Drive फाइल (वही ID) जो हटाई थी, वापस आ गई",same_look:"हटाई हुई फोटो जैसी ही नई फाइल आ गई",dup_now:"पहले से लगी फोटो जैसी ही एक और फोटो जुड़ गई"};
+function saveHC(){
+  clearTimeout(hcT);
+  hcT=setTimeout(function(){if(!S.items.length)return;var keep={};S.items.forEach(function(o){photosOf(o).forEach(function(u){var i=urlId(u);if(HC[i])keep[i]=HC[i]})});HC=keep;sj("kpm_hc",HC)},1500);
+}
+/* फोटो की "पहचान": आकार-अनुपात | 16x16 रेखाओं का हैश | 4x4 रंग */
+function hashImg(src){
+  return new Promise(function(res){
+    var im=new Image(),fin=false,tm;
+    function end(v){if(fin)return;fin=true;clearTimeout(tm);res(v)}
+    im.crossOrigin="anonymous";
+    im.onload=function(){try{
+      var w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)return end(false);
+      var c0=document.createElement("canvas");c0.width=68;c0.height=64;var x0=c0.getContext("2d");x0.fillStyle="#fff";x0.fillRect(0,0,68,64);x0.drawImage(im,0,0,68,64);
+      var c1=document.createElement("canvas");c1.width=17;c1.height=16;var x1=c1.getContext("2d");x1.drawImage(c0,0,0,17,16);
+      var d=x1.getImageData(0,0,17,16).data,g=[],i,j,p;
+      for(i=0;i<16;i++)for(j=0;j<17;j++){p=(i*17+j)*4;g.push(.299*d[p]+.587*d[p+1]+.114*d[p+2])}
+      var hx="",acc=0,n=0;
+      for(i=0;i<16;i++)for(j=0;j<16;j++){acc=acc*2+(g[i*17+j]>g[i*17+j+1]?1:0);if(++n===4){hx+=acc.toString(16);acc=0;n=0}}
+      var c2=document.createElement("canvas");c2.width=4;c2.height=4;var x2=c2.getContext("2d");x2.drawImage(c0,0,0,4,4);
+      var e=x2.getImageData(0,0,4,4).data,cs="";
+      for(i=0;i<16;i++)for(j=0;j<3;j++)cs+=(e[i*4+j]>>4).toString(16);
+      end(Math.round(w/h*100)+"|"+hx+"|"+cs);
+    }catch(err){end(false)}};
+    im.onerror=function(){end(false)};
+    tm=setTimeout(function(){end(false)},20000);
+    im.src=src;
+  });
+}
+function hashAll(urls,prog){
+  var todo=[],seen={};
+  urls.forEach(function(u){var i=urlId(u);if(HC[i]||HF[i]||seen[i])return;seen[i]=1;todo.push(u)});
+  return new Promise(function(res){
+    var total=todo.length,done=0,k=0;if(!total)return res(0);
+    function next(){if(k>=todo.length)return;var u=todo[k++],i=urlId(u);
+      hashImg(thumb(u,160)).then(function(v){if(v)HC[i]=v;else HF[i]=1;done++;if(prog)prog(done,total);if(done===total)res(total);else next()})}
+    for(var c=0;c<6&&c<total;c++)next();
+  });
+}
+function hamHex(a,b){var n=0;for(var i=0;i<a.length;i++)n+=PC[parseInt(a.charAt(i),16)^parseInt(b.charAt(i),16)];return n}
+function sameLook(p,q,lv){
+  var A=p.split("|"),B=q.split("|"),loose=lv==="loose";
+  if(Math.abs(A[0]-B[0])>(loose?6:3))return false;
+  if(hamHex(A[1],B[1])>(loose?16:7))return false;
+  var s=0;for(var i=0;i<48;i++)s+=Math.abs(parseInt(A[2].charAt(i),16)-parseInt(B[2].charAt(i),16))*16;
+  return s/48<=(loose?18:10);
+}
+/* हर प्रोडक्ट में: पहली फोटो रहेगी, उसके जैसी दिखने वाली बाद की सब हटेंगी; अलग दिखने वाली सब रहेंगी */
+function findDups(){
+  var lv=$("dlv").value,out=[],tot=0,unk=0,drops=0;
+  S.items.forEach(function(o){
+    var key=rowKey(o);if(!key)return;var ph=photosOf(o);if(ph.length<2)return;tot++;
+    var keep=[],drop=[],rep=0,seen={};
+    ph.forEach(function(u){
+      var i=urlId(u);
+      if(seen[i]){rep++;return}seen[i]=1;
+      var h=HC[i];if(!h){unk++;keep.push({i:i,u:u,h:null});return}
+      var m=null;for(var j=0;j<keep.length;j++){if(keep[j].h&&sameLook(keep[j].h,h,lv)){m=keep[j];break}}
+      if(m)drop.push({i:i,u:u,of:m.i});else keep.push({i:i,u:u,h:h});
+    });
+    if(drop.length||rep){out.push({key:key,o:o,keep:keep,drop:drop,rep:rep});drops+=drop.length+rep}
+  });
+  return{list:out,tot:tot,unk:unk,drops:drops};
+}
+function recDel(key,arr){
+  try{var del=lj("kpm_del",{}),d=del[key]||(del[key]={ids:[],hs:[]});
+    arr.forEach(function(x){if(d.ids.indexOf(x.i)<0)d.ids.push(x.i);var h=HC[x.i];if(h&&d.hs.indexOf(h)<0)d.hs.push(h)});
+    d.ids=d.ids.slice(-40);d.hs=d.hs.slice(-40);sj("kpm_del",del)}catch(e){}
+}
+function doDedupe(list){
+  list.forEach(function(d){recDel(d.key,d.drop);push({type:"dedupe",key:d.key,ids:d.drop.map(function(x){return x.i})})});
+}
+function dupScan(manual){
+  if(S.dupRun||!S.items.length)return;
+  S.dupRun=true;if(manual)HF={};
+  var urls=[],st=$("dupst");
+  S.items.forEach(function(o){var p=photosOf(o);if(p.length>1)p.forEach(function(u){urls.push(u)})});
+  hashAll(urls,function(d,t){st.textContent="फोटो पहचान रहे हैं: "+d+"/"+t}).then(function(){
+    S.dupRun=false;S.dupSeen=true;saveHC();
+    var r=findDups();
+    st.textContent="✅ जाँच पूरी · "+now()+(r.unk?" · "+r.unk+" फोटो पहचान नहीं पाए (ब्राउज़र ने पढ़ने नहीं दी या लिंक टूटा) — ये नहीं हटेंगी":"");
+    renderDups();autoDup(r);
+  }).catch(function(e){S.dupRun=false;st.textContent="❌ जाँच अटक गई: "+(e&&e.message||e)});
+}
+function autoDup(r){
+  if(!$("autod").checked||Q.length||S.writing||!r.list.length)return;
+  var t=Date.now(),go=[];
+  r.list.forEach(function(d){var sig=d.key+"|"+d.drop.map(function(x){return x.i}).join(",")+"|"+d.rep;if(S.autoSig[sig]&&t-S.autoSig[sig]<300000)return;S.autoSig[sig]=t;go.push(d)});
+  if(go.length){log("🧹 अपने-आप: "+go.length+" प्रोडक्ट की डुप्लीकेट फोटो हटा रहे हैं","var(--warn)");doDedupe(go)}
+}
+function renderDups(){
+  var el=$("dupbox");if(!el)return;
+  if(!S.dupSeen){el.innerHTML="<div class='mu'>अभी जाँच नहीं हुई — ऊपर \"डुप्लीकेट ढूँढो\" दबाइए।</div>";return}
+  var r=findDups(),re=lj("kpm_re",{}),h="";
+  h+="<div class='stats'>"+stat("bl",r.tot,"एक से ज़्यादा फोटो वाले प्रोडक्ट")+stat(r.list.length?"warn":"ok",r.list.length,"जिनमें सेम-टू-सेम फोटो है")+stat(r.drops?"bad":"ok",r.drops,"हटने वाली फोटो")+(r.unk?stat("warn",r.unk,"पहचान नहीं हुई (नहीं हटेंगी)"):"")+"</div>";
+  if(r.list.length){
+    h+="<div class='row' style='margin-top:8px'><button class='d' id='dupall'>🗑 सारी "+r.drops+" डुप्लीकेट फोटो हटाओ ("+r.list.length+" प्रोडक्ट)</button></div>";
+    r.list.slice(0,60).forEach(function(d){
+      var rn=re[d.key]?re[d.key].n:0;
+      h+="<div class='it'><div class='nm'>"+esc(d.o.Item)+"</div><div class='sk'>SKU: "+esc(normSku(d.o.SKU)||"—")+"</div>";
+      if(rn)h+="<span class='tag t-bad'>🔁 यहाँ फोटो "+rn+" बार दोबारा लौट चुकी है</span>";
+      if(d.rep)h+="<span class='tag t-warn'>एक ही फाइल "+d.rep+" बार ज़्यादा जुड़ी है</span>";
+      h+="<div class='dg'>";
+      d.keep.forEach(function(x){h+="<div class='dp'><img loading='lazy' src='"+esc(thumb(x.u,160))+"'><span>✅ रहेगी</span></div>"});
+      d.drop.forEach(function(x){h+="<div class='dp x'><img loading='lazy' src='"+esc(thumb(x.u,160))+"'><span>🗑 हटेगी (सेम)</span></div>"});
+      h+="</div><button class='d' data-dd='"+esc(d.key)+"'>🗑 इस प्रोडक्ट की डुप्लीकेट हटाओ</button></div>";
+    });
+    if(r.list.length>60)h+="<div class='mu'>…और "+(r.list.length-60)+" प्रोडक्ट (ऊपर वाले हटने के बाद दिखेंगे)</div>";
+  }else h+="<div class='warnbox' style='background:var(--okb);color:var(--ok)'>✅ कोई सेम-टू-सेम डुप्लीकेट फोटो नहीं मिली।</div>";
+  el.innerHTML=h;
+}
+$("dupbox").onclick=function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var r=findDups();
+  if(b.id==="dupall"){
+    if(!r.list.length)return;
+    askDelete("सारे प्रोडक्ट की मिलती-जुलती (सेम-टू-सेम) "+r.drops+" फोटो हटानी हैं?\n("+r.list.length+" प्रोडक्ट — हर प्रोडक्ट की पहली फोटो बचेगी, अलग डिज़ाइन की फोटो नहीं हटेंगी)",function(){doDedupe(findDups().list)});
+  }else if(b.hasAttribute("data-dd")){
+    var k=b.getAttribute("data-dd"),d=r.list.filter(function(x){return x.key===k})[0];if(!d)return;
+    askDelete(d.o.Item+"\n\n"+(d.drop.length+d.rep)+" डुप्लीकेट फोटो हटानी हैं? (बाकी "+d.keep.length+" रहेंगी)",function(){doDedupe([d])});
+  }
+};
+$("dupgo").onclick=function(){dupScan(true)};
+$("dlv").onchange=function(){renderDups()};
+$("autod").checked=ls("kpm_autod")==="1";
+$("autod").onchange=function(){
+  var c=this;
+  if(!c.checked){ls("kpm_autod","0");return}
+  c.checked=false;
+  askDelete("डुप्लीकेट अपने-आप हटाना चालू करें?\n\nहर 30 सेकंड की जाँच में मिलने वाली सेम-टू-सेम फोटो बिना पूछे हटेंगी (पेज खुला रहना चाहिए)।",function(){c.checked=true;ls("kpm_autod","1");dupScan(false)});
+};
+/* ---- बार-बार लौटने की निगरानी: हर ताज़ा लिस्ट में नई आई फोटो देखो ---- */
+function srcOf(o,id){var st=S.state&&S.state[normSku(o.SKU)];return st&&st.urls&&st.urls.map(urlId).indexOf(id)>=0?"Python (Add Item)":"अज्ञात (Python / Google Script / दूसरा फोन)"}
+function watchNew(snap,prev,items){
+  var by={};items.forEach(function(o){var k=rowKey(o);if(k)by[k]=o});
+  Object.keys(snap).forEach(function(k){
+    if(!(k in prev)||snap[k]===prev[k]||!by[k])return;
+    var pa=prev[k]?prev[k].split("|"):[];
+    snap[k].split("|").filter(function(i){return i&&pa.indexOf(i)<0}).forEach(function(i){arrive(k,by[k],i)});
+  });
+}
+function arrive(k,o,id){
+  var all=photosOf(o),u=all.filter(function(x){return urlId(x)===id})[0];if(!u)return;
+  var del=lj("kpm_del",{}),d=del[k]||{ids:[],hs:[]},kind=d.ids.indexOf(id)>=0?"same_file":"";
+  var other=all.filter(function(x){return urlId(x)!==id});
+  hashAll(other.concat([u])).then(function(){
+    var h=HC[id],lv=$("dlv").value;
+    if(!kind&&h){
+      if(d.hs.some(function(x){return sameLook(x,h,lv)}))kind="same_look";
+      else if(other.some(function(x){var oh=HC[urlId(x)];return oh&&sameLook(oh,h,lv)}))kind="dup_now";
+    }
+    if(!kind)return;
+    var re=lj("kpm_re",{}),r=re[k]||(re[k]={n:0,name:o.Item,sku:normSku(o.SKU),kinds:{},srcs:{},last:0}),src=srcOf(o,id);
+    r.n++;r.last=Date.now();r.name=o.Item;r.kinds[kind]=(r.kinds[kind]||0)+1;r.srcs[src]=(r.srcs[src]||0)+1;
+    sj("kpm_re",re);saveHC();
+    log("🔁 फोटो दोबारा आई: <b>"+esc(o.Item)+"</b> — "+KIND[kind]+" · स्रोत: "+esc(src),"var(--bad)");
+    renderRe();
+  });
+}
+function renderRe(){
+  var el=$("rebox");if(!el)return;
+  var re=lj("kpm_re",{}),ks=Object.keys(re).sort(function(a,b){return re[b].n-re[a].n}),h="",tot=0,kinds={},srcs={};
+  h+="<div class='mu'>यह पेज खुला रहे तो हर 30 सेकंड में देखता है कि किसी प्रोडक्ट में कोई फोटो नई जुड़ी, और वह पहले हटाई गई फोटो जैसी है या पहले से लगी फोटो जैसी। पेज बंद होने पर निगरानी बंद रहती है।</div>";
+  if(!ks.length){el.innerHTML=h+"<div class='warnbox' style='background:var(--okb);color:var(--ok)'>✅ अभी तक कोई फोटो दोबारा लौटती नहीं पकड़ी गई।</div>";return}
+  ks.forEach(function(k){var r=re[k];tot+=r.n;Object.keys(r.kinds).forEach(function(x){kinds[x]=(kinds[x]||0)+r.kinds[x]});Object.keys(r.srcs).forEach(function(x){srcs[x]=(srcs[x]||0)+r.srcs[x]})});
+  h+="<div class='stats' style='margin-top:6px'>"+stat("bad",tot,"कुल बार फोटो लौटी")+stat("warn",ks.length,"प्रोडक्ट प्रभावित")+"</div>";
+  var w=[];
+  if(kinds.same_file)w.push("<b>वही Drive फाइल</b> ("+kinds.same_file+" बार) हटाने के बाद वापस आई → संभावित कारण: कोई पुराना बैकअप/रीस्टोर (जैसे Google Script की हर 10 मिनट की सुरक्षा-जाँच या बैकअप से वापसी) हटी हुई फोटो फिर से लिख रहा है।");
+  if(kinds.same_look||kinds.dup_now)w.push("<b>नई फाइल बनकर वैसी ही फोटो</b> ("+((kinds.same_look||0)+(kinds.dup_now||0))+" बार) आई → संभावित कारण: कोई प्रोग्राम (अक्सर Add Item/Python, Data.xlsx के \"Product Photo\" या photos_list.json से) वही फोटो दोबारा अपलोड कर रहा है।");
+  w.push("स्रोत: "+Object.keys(srcs).map(function(x){return esc(x)+" — "+srcs[x]}).join(" · "));
+  h+=w.map(function(x){return"<div class='warnbox'>"+x+"</div>"}).join("");
+  ks.slice(0,30).forEach(function(k){
+    var r=re[k];
+    h+="<div class='it'><div class='nm'>"+esc(r.name)+"</div><div class='sk'>SKU: "+esc(r.sku||"—")+" · "+r.n+" बार · आख़िरी: "+esc(new Date(r.last).toLocaleString("hi-IN"))+"</div>"+
+      "<div class='cnt'>"+Object.keys(r.kinds).map(function(x){return"<span>"+esc(KIND[x]||x)+": <b>"+r.kinds[x]+"</b></span>"}).join("")+"</div>"+
+      "<button data-q='"+esc(r.sku||r.name)+"'>🔍 यह प्रोडक्ट खोलो</button></div>";
+  });
+  h+="<div class='row' style='margin-top:8px'><button id='reclr'>🧹 यह रिकॉर्ड साफ़ करो</button></div>";
+  el.innerHTML=h;
+}
+$("rebox").onclick=function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.id==="reclr"){if(confirm("बार-बार लौटने का रिकॉर्ड मिटाना है?")){sj("kpm_re",{});renderRe()}}
+  else if(b.hasAttribute("data-q")){$("q").value=b.getAttribute("data-q");S.shown=100;render();$("listh").scrollIntoView({block:"start"});window.scrollBy(0,-80)}
+};
+
+openDb().then(loadQ).then(function(){showPend();refresh();run()});
+})();
+</script>
+</body>
+</html>
