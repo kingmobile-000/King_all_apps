@@ -115,7 +115,7 @@ body.bl>*:not(#lg):not(#wm){filter:blur(28px)}
 <div id="lg"><div class="sheet" style="border-radius:16px;margin:60px auto;max-width:420px;width:calc(100% - 28px)"><h3>लॉगिन</h3>
 <input id="lm" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="मोबाइल नंबर (10 अंक)">
 <input id="lo" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="OTP (6 अंक)" style="display:none;margin-top:10px">
-<div class="er" id="le"></div><button class="pb" id="lb">OTP भेजें</button><button class="mi" id="lr" style="display:none">🔁 फिर से OTP भेजें</button></div></div>
+<div class="er" id="le"></div><button class="pb" id="lb">OTP भेजें</button><button class="mi" id="lr" style="display:none">🔁 फिर से OTP भेजें</button><button class="mi" id="lck">🔍 जाँच करें (OTP क्यों नहीं जा रहा)</button><pre id="lrp" style="display:none;white-space:pre-wrap;word-break:break-word;font-size:13px;background:#f3f4f6;border-radius:10px;padding:10px;margin-top:8px;max-height:260px;overflow:auto"></pre></div></div>
 
 <script>
 (function(){
@@ -244,7 +244,7 @@ mark(it.i);save();hide('fm');list();if($('dt').classList.contains('on'))det();to
 function dl(name,txt,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},800)}
 function ds(){return new Date().toISOString().slice(0,10)}
 /* ---- online sync (Google Sheet): saare mobile me same data ---- */
-var URL_='https://script.google.com/macros/s/AKfycbxzlYlgqBd7GUm_AHFfP7qwQXMiCXDZcV4LYb3hJ41FF-TFJOP6iBQpKQAMycpIX7T1PQ/exec',MASTER_='https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec',OT=0,AU=null,Q={},busy=0,SV='';
+var URL_='https://script.google.com/macros/s/AKfycbz3-AS8zSaIR9zjH2gsUOptwh6ypU6yWVmzkegjKSvmCzxiGjHJGNrgoITmZFz10XmtOA/exec',MASTER_='https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec',OT=0,AU=null,Q={},busy=0,SV='';
 try{AU=JSON.parse(localStorage.getItem('kr_au')||'null')}catch(e){}
 try{Q=JSON.parse(localStorage.getItem('kr_q')||'{}');SV=localStorage.getItem('kr_v')||''}catch(e){}
 function sq(){try{localStorage.setItem('kr_q',JSON.stringify(Q))}catch(e){}}
@@ -265,12 +265,36 @@ function wipe(){DB={items:[]};M=[];CAT='';Q={};SV='';['kr_db','kr_q','kr_v','kr_
 function out(m){document.title='लॉगिन';AU=null;busy=0;try{localStorage.removeItem('kr_au')}catch(e){}wipe();['dt','fm','mn'].forEach(function(id){$(id).classList.remove('on')});$('wm').style.backgroundImage='none';OT=0;$('lm').value='';$('lo').value='';$('lo').style.display='none';$('lr').style.display='none';$('lb').textContent='OTP भेजें';$('m5').style.display='none';['ct','ad'].forEach(function(id){$(id).classList.remove('on')});$('le').textContent=m||'';document.body.classList.add('lk');list()}
 function wm(){$('wm').style.backgroundImage='none'}
 function enter(){document.title='KING MOBILE';document.body.classList.remove('lk');wm();$('m5').style.display=AU&&AU.a?'block':'none';loadM(function(){load(function(){list();sync();maybeRefresh()})})}
-function pj(o){return fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function pj(o){return fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.text().then(function(t){var j;try{j=JSON.parse(t)}catch(x){j={ok:false,msg:'सर्वर ने JSON नहीं दिया (HTTP '+r.status+'): '+t.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,140)}}j._raw=t;j._st=r.status;return j})})}
 function dev(){var u=navigator.userAgent||'',x=/Android[^;]*;\s*([^;)]*?)\s*(Build|\))/i.exec(u);return (x?x[1]:u).slice(0,50)}
 function sendOtp(){var m=$('lm').value.replace(/\D/g,'').slice(-10),e=$('le');if(m.length<10){e.textContent='⚠️ मोबाइल नंबर डालें';return}if(!URL_){e.textContent='⚠️ सर्वर जुड़ा नहीं है';return}e.textContent='⏳ OTP भेज रहे हैं…';
-pj({act:'otp',m:m}).then(function(j){if(!j.ok){e.textContent='❌ '+(j.msg||'OTP नहीं भेज पाए');return}OT=1;$('lo').style.display='block';$('lr').style.display='block';$('lb').textContent='लॉगिन';e.textContent='✅ '+(j.msg||'OTP भेज दिया');$('lo').focus()}).catch(function(){e.textContent='⚠️ नेट चेक करें'})}
+pj({act:'otp',m:m}).then(function(j){if(!j.ok){e.textContent='❌ '+(j.msg||('OTP नहीं भेज पाए — सर्वर जवाब: '+String(j._raw||'').slice(0,120)+' → नीचे 🔍 जाँच दबाएँ'));return}OT=1;$('lo').style.display='block';$('lr').style.display='block';$('lb').textContent='लॉगिन';e.textContent='✅ '+(j.msg||'OTP भेज दिया');$('lo').focus()}).catch(function(x){e.textContent='⚠️ सर्वर तक नहीं पहुँचे: '+((x&&x.message)||x)})}
 function doLogin(){var m=$('lm').value.replace(/\D/g,'').slice(-10),o=$('lo').value.replace(/\D/g,''),e=$('le');if(o.length<6){e.textContent='⚠️ 6 अंक का OTP डालें';return}e.textContent='⏳ …';
 pj({act:'login',m:m,otp:o,dev:dev()}).then(function(j){if(!j.ok){e.textContent='❌ '+(j.msg||'अनुमति नहीं है');return}AU={m:m,t:j.t,a:!!j.admin};try{localStorage.setItem('kr_au',JSON.stringify(AU))}catch(x){}e.textContent='';$('lo').value='';enter()}).catch(function(){e.textContent='⚠️ नेट चेक करें'})}
+
+function chk(){var m=$('lm').value.replace(/\D/g,'').slice(-10),b=$('lrp'),L=[];b.style.display='block';
+function P(t){L.push(t);b.textContent=L.join('\n')}
+P('1) इंटरनेट: '+(navigator.onLine?'✅ चालू':'❌ बंद'));
+if(m.length<10){P('⚠️ ऊपर मोबाइल नंबर (10 अंक) डालकर फिर जाँच दबाएँ');return}
+P('2) सर्वर लिंक: '+(URL_?URL_.slice(0,60)+'…':'❌ खाली'));if(!URL_)return;
+P('   जाँच चल रही है…');
+fetch(URL_+'?act=ping&z='+Date.now(),{cache:'no-store'}).then(function(r){return r.text().then(function(t){
+P('3) सर्वर खुला: ✅ HTTP '+r.status);var ok=1;try{JSON.parse(t)}catch(x){ok=0}
+P('   जवाब '+(ok?'JSON ✅':'JSON नहीं ❌ (शायद Deploy में Access "Anyone" नहीं है या स्क्रिप्ट में error है)')+': '+t.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,120));
+P('4) OTP भेजकर देख रहे हैं (असली OTP जाएगा)…');
+return pj({act:'otp',m:m}).then(function(j){
+P('   HTTP '+j._st+' | ok: '+j.ok+' | msg: '+(j.msg||'(खाली)'));
+P('   पूरा जवाब: '+String(j._raw).slice(0,200));
+var d=[];
+if(j.ok)d.push('✅ सर्वर ने OTP भेज दिया। 7800222519 पर चेक करें; न आए तो भेजने का तरीका (Mail/SMS/WhatsApp) GS में देखें।');
+else if(!j.msg&&String(j._raw)==='{"ok":false}')d.push('👉 पुराना GS कोड चल रहा है: act:"otp" का हिस्सा नहीं है। Deploy → Manage deployments → Edit → New version → Deploy करें।');
+else if(/key galat/i.test(j._raw))d.push('👉 URL_ में गलत script का लिंक है (रेट वाली)। नई Code.gs वाली script का /exec लिंक लगाएँ।');
+else if(/quota|limit|too many/i.test(j._raw))d.push('👉 Google का रोज़ का मेल/SMS लिमिट पूरा। कल तक रुकें या दूसरा तरीका लगाएँ।');
+else if(/auth|permission|authoriz/i.test(j._raw))d.push('👉 GS में permission नहीं मिली। Apps Script में एक बार Run करके Allow करें।');
+else if(/नहीं है|add/i.test(j.msg||''))d.push('👉 यह नंबर लिस्ट में नहीं है। एडमिन से जुड़वाएँ।');
+else d.push('👉 ऊपर का "पूरा जवाब" मुझे भेज दें।');
+P('\nनतीजा:\n'+d.join('\n'))})})}).catch(function(x){P('3) सर्वर तक नहीं पहुँचे ❌ '+((x&&x.message)||x)+'\n👉 लिंक गलत/Deploy बंद/Access "Anyone" नहीं।')})}
+$('lck').onclick=chk;
 $('lb').onclick=function(){if(OT)doLogin();else sendOtp()};$('lr').onclick=sendOtp;
 $('lo').oninput=function(){this.value=this.value.replace(/\D/g,'')};
 $('lm').oninput=function(){this.value=this.value.replace(/\D/g,'');if(OT){OT=0;$('lo').value='';$('lo').style.display='none';$('lr').style.display='none';$('lb').textContent='OTP भेजें'}};
