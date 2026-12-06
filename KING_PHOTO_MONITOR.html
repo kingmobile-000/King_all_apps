@@ -47,7 +47,7 @@ button:disabled{opacity:.5;cursor:default}
 details summary{cursor:pointer;font-weight:700}
 .warnbox{background:var(--warnb);color:var(--warn);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13.5px}
 .find{position:sticky;top:0;z-index:5;border:2px solid var(--blue)}
-.find input{font-size:17px}
+.find input{font-size:15px}.find select{max-width:190px}.pck{display:none;width:22px;height:22px;vertical-align:middle;margin-right:6px}body.pm .pck{display:inline-block}.it.psel{background:var(--blb);outline:2px solid var(--blue);border-radius:8px}body.pm .it{cursor:pointer;padding-left:6px}#phint{font-size:12px}
 .th{gap:10px}
 .th .ph{width:112px;height:auto;overflow:visible;border:0;background:none}
 .th .pic{width:112px;height:112px;border:2px solid var(--bd);border-radius:8px;overflow:hidden}
@@ -59,7 +59,7 @@ details summary{cursor:pointer;font-weight:700}
 .th .first{position:absolute;left:4px;top:88px;background:var(--ok);color:var(--card);font-size:11px;font-weight:700;border-radius:6px;padding:0 6px}
 .th .mv{display:flex;gap:3px;margin-top:3px;width:112px;height:auto;border:0;background:none;overflow:visible}
 .mv button{flex:1;padding:3px 0;font-size:13px}
-#selbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:2px solid var(--blue);padding:10px;justify-content:center}
+#selbar,#pbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:2px solid var(--blue);padding:10px;justify-content:center}
 body{padding-bottom:80px}
 .th .pic{user-select:none}.th .pic img{-webkit-user-drag:none}
 #ctx{position:fixed;z-index:50;display:none;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.4);padding:4px}
@@ -76,10 +76,10 @@ body{padding-bottom:80px}
 </style>
 </head>
 <body>
-<h1>📸 KING फोटो मॉनिटर — Python ↔ Google Script ↔ HTML</h1>
+<h1>📸 KING फोटो मॉनिटर — Python ↔ Google Script ↔ HTML <span style="font-size:12px;color:var(--ok)">v6 · कैटेगरी = नाम के आखिर वाला शब्द</span></h1>
 
 <div class="card find">
-  <div class="row"><div class="grow"><input type="search" id="q" placeholder="🔍 SKU या नाम डालकर प्रोडक्ट खोजें" autocomplete="off"></div></div>
+  <div class="row"><div style="flex:0 1 280px;min-width:120px"><input type="search" id="q" placeholder="🔍 SKU या नाम खोजें" autocomplete="off"></div><select id="cat" title="कैटेगरी"><option value="">सारी कैटेगरी</option></select><select id="ckey" title="कैटेगरी किस कॉलम में है" style="max-width:130px"></select><button id="pm" title="फोटो हटाने के लिए फोटो चुनें, फोटो जोड़ने के लिए प्रोडक्ट चुनें"></button></div>
   <div id="pend" style="margin-top:6px;font-weight:700"></div>
 </div>
 
@@ -149,7 +149,8 @@ body{padding-bottom:80px}
   <b id="seln"></b><button class="d" id="seldel">🗑 चुनी हुई हटाओ</button><button id="selclr">चुनाव हटाओ</button>
 </div>
 
-<div id="ctx"><button type="button" id="ctxdel"></button></div>
+<div class="row" id="pbar" style="display:none"><b id="pn"></b><button id="pall"></button><button class="p" id="ppaste" style="display:none">📋 फोटो पेस्ट करो</button><button id="pclr">चुनाव हटाओ</button><span class="mu" id="phint"></span></div>
+<div id="ctx"><button type="button" id="ctxdel"></button><button type="button" id="ctxpaste" style="display:none;color:var(--ok)"></button><button type="button" id="ctxclr" style="display:none;color:var(--tx)">✖ चुनाव हटाओ</button></div>
 <div id="box"></div>
 <dialog id="pw">
   <form id="pwf" autocomplete="off">
@@ -169,7 +170,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 $("gas").value=ls("kpm_gas")||DEF_GAS;$("tok").value=ls("kpm_tok")||DEF_TOK;
 $("gas").onchange=function(){ls("kpm_gas",this.value.trim())};$("tok").onchange=function(){ls("kpm_tok",this.value.trim())};
 
-var S={items:[],byKey:{},itemsV:"",diag:null,py:null,state:null,failed:null,broken:{},checked:{},tab:"all",shown:100,prev:null,busy:false,sel:{},writing:false,gen:0,chkRun:false};
+var S={items:[],byKey:{},itemsV:"",diag:null,py:null,state:null,failed:null,broken:{},checked:{},tab:"all",shown:100,prev:null,busy:false,sel:{},writing:false,gen:0,chkRun:false,pm:ls("kpm_pm")==="1",psel:{},cat:"",listN:0};
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function now(){var d=new Date();return d.toLocaleTimeString("hi-IN")}
@@ -263,12 +264,12 @@ function analyse(){
   return{rows:rows,ghost:ghost};
 }
 function filt(a){
-  var q=$("q").value.trim().toLowerCase(),t=S.tab;
+  var q=$("q").value.trim().toLowerCase(),t=S.tab,R=S.cat?a.rows.filter(function(r){return inCat(r.o)}):a.rows;
   if(q){
     var score=function(r){var k=String(r.sku||r.key.slice(2)).toLowerCase();return k===q?0:(k.indexOf(q)===0?1:(k.indexOf(q)>=0?2:(String(r.o.Item).toLowerCase().indexOf(q)>=0?3:9)))};
-    return a.rows.filter(function(r){return score(r)<9}).sort(function(x,y){return score(x)-score(y)});
+    return R.filter(function(r){return score(r)<9}).sort(function(x,y){return score(x)-score(y)});
   }
-  return a.rows.filter(function(r){
+  return R.filter(function(r){
     if(t==="ph")return r.ph.length>0;
     if(t==="prob")return r.lv>=2;
     if(t==="orph")return S.py&&r.pyN===0&&r.ph.length>0;
@@ -293,7 +294,7 @@ function renderHealth(){
 
 function render(){
   renderHealth();
-  var a=analyse(),rows=a.rows;
+  var a=analyse(),rows=a.rows;fillCat(rows);Object.keys(S.psel).forEach(function(k){if(!S.byKey[k])delete S.psel[k]});
   var tot=rows.length,withPh=rows.filter(function(r){return r.ph.length}).length,totPh=rows.reduce(function(s,r){return s+r.ph.length},0);
   var orph=S.py?rows.filter(function(r){return r.pyN===0&&r.ph.length>0}):[],unsent=S.py?rows.filter(function(r){return r.pyN>0&&r.ph.length===0}):[];
   var mism=S.py?rows.filter(function(r){return r.pyN>0&&r.ph.length>0&&r.pyN!==r.ph.length}):[];
@@ -307,10 +308,10 @@ function render(){
   $("tabs").innerHTML=tabs.map(function(t){return"<button data-t='"+t[0]+"' class='"+(S.tab===t[0]?"on":"")+"'>"+t[1]+"</button>"}).join("");
   var bb=$("bulk");
   if(S.py&&orph.length){bb.style.display="";bb.textContent="🗑 Python में 0 वाले "+orph.length+" आइटम की फोटो सर्वर से हटाओ";bb.onclick=function(){bulkDel(orph)}}else bb.style.display="none";
-  var list=filt(a),sh=list.slice(0,S.shown),h="";
+  var list=filt(a),sh=list.slice(0,S.shown),h="";S.listN=list.length;
   sh.forEach(function(r){
     var o=r.o;
-    h+="<div class='it'><div class='nm'>"+esc(o.Item)+"</div><div class='sk'>SKU: "+esc(r.sku||"—")+" · कुंजी: "+esc(r.key)+"</div>";
+    h+="<div class='it"+(S.psel[r.key]?" psel":"")+"' data-ik='"+esc(r.key)+"'><div class='nm'><input type='checkbox' class='pck' data-ik='"+esc(r.key)+"'"+(S.psel[r.key]?" checked":"")+">"+esc(o.Item)+"</div><div class='sk'>SKU: "+esc(r.sku||"—")+(catOf(o)?" · "+esc(catOf(o)):"")+" · कुंजी: "+esc(r.key)+"</div>";
     h+="<div class='cnt'><span>🌐 सर्वर/HTML: <b>"+r.ph.length+"</b></span>"+(S.py?"<span>🐍 Python: <b>"+r.pyN+"</b></span>":"")+(r.stN!=null?"<span>📤 Python ने भेजी: <b>"+r.stN+"</b></span>":"")+"</div>";
     r.tags.forEach(function(t){h+="<span class='tag t-"+t[0]+"'>"+esc(t[1])+"</span>"});
     if(r.fl)h+="<div class='mu'>Python का कारण: "+esc(r.fl.why||"")+" ("+esc(r.fl.at||"")+")</div>";
@@ -326,13 +327,13 @@ function render(){
   });
   if(a.ghost.length&&S.tab==="all"&&!$("q").value.trim())h+="<div class='it'><div class='nm'>Python में फोटो हैं पर सर्वर पर आइटम नहीं मिला</div><div class='sk'>"+esc(a.ghost.slice(0,60).join(", "))+(a.ghost.length>60?" …":"")+"</div></div>";
   var q=$("q").value.trim();$("listh").textContent=q?"खोज का नतीजा: "+list.length+" प्रोडक्ट":"4) फोटो का मिलान";
-  selBar();
+  selBar();pBar();
   $("list").innerHTML=h||"<div class='mu'>कुछ नहीं मिला</div>";
   $("more").style.display=list.length>S.shown?"":"none";$("more").textContent="और दिखाओ ("+(list.length-S.shown)+" बाकी)";
   renderDups();renderRe();
 }
-$("tabs").onclick=function(e){var b=e.target.closest("button[data-t]");if(!b)return;S.tab=b.getAttribute("data-t");S.shown=100;render()};
-$("q").oninput=function(){S.shown=100;render();if(this.value.trim())$("listh").scrollIntoView({block:"start"});window.scrollBy(0,-80)};
+$("tabs").onclick=function(e){var b=e.target.closest("button[data-t]");if(!b)return;clearP();S.tab=b.getAttribute("data-t");S.shown=100;render()};
+$("q").oninput=function(){clearP();S.shown=100;render();if(this.value.trim())$("listh").scrollIntoView({block:"start"});window.scrollBy(0,-80)};
 $("more").onclick=function(){S.shown+=100;render()};
 
 /* ---------- हटाना ---------- */
@@ -512,7 +513,7 @@ document.addEventListener("mousedown",function(e){
   if(!$("ctx").contains(e.target))hideMenu();
   skipClick=false;
   if(e.button!==0||!$("list").parentNode.contains(e.target)||e.target.closest("button,input,label,a.x"))return;
-  drag={x:e.clientX,y:e.clientY+window.scrollY,on:false,keep:Object.assign({},S.sel),ctrl:e.ctrlKey||e.metaKey};
+  drag={x:e.clientX,y:e.clientY+window.scrollY,on:false,keep:Object.assign({},S.sel),ctrl:e.ctrlKey||e.metaKey,pm:S.pm,keepP:Object.assign({},S.psel)};
   e.preventDefault();
 });
 document.addEventListener("mousemove",function(e){
@@ -522,6 +523,7 @@ document.addEventListener("mousemove",function(e){
   drag.on=true;
   var l=Math.min(drag.x,e.clientX),r=Math.max(drag.x,e.clientX),t=Math.min(y0,e.clientY),b=Math.max(y0,e.clientY),s=$("box").style;
   s.display="block";s.left=l+"px";s.top=t+"px";s.width=(r-l)+"px";s.height=(b-t)+"px";
+  if(drag.pm){[].forEach.call($("list").querySelectorAll(".it[data-ik]"),function(it){var q=it.getBoundingClientRect(),k=it.getAttribute("data-ik");setP(it,(q.right>l&&q.left<r&&q.bottom>t&&q.top<b)||(drag.ctrl&&!!drag.keepP[k]))});pBar();return}
   allPh().forEach(function(ph){
     var q=ph.querySelector(".pic").getBoundingClientRect(),c=ph.querySelector("input.ck");
     var hit=q.right>l&&q.left<r&&q.bottom>t&&q.top<b;
@@ -535,6 +537,7 @@ document.addEventListener("mouseup",function(){
   drag=null;$("box").style.display="none";
 });
 $("list").addEventListener("click",function(e){
+  if(S.pm){if(skipClick){skipClick=false;e.preventDefault();return}var it=e.target.closest(".it[data-ik]");if(it&&!e.target.closest("button,input,a.x")){e.preventDefault();setP(it,!it.classList.contains("psel"));pBar()}return}
   var pic=e.target.closest(".pic");
   if(skipClick){skipClick=false;e.preventDefault();return}
   if(!pic||!mouseUser())return;
@@ -545,11 +548,12 @@ $("list").addEventListener("dblclick",function(e){
   var a=e.target.closest(".pic a");if(a&&mouseUser())window.open(a.href,"_blank");
 });
 $("list").addEventListener("contextmenu",function(e){
+  if(S.pm){var it=e.target.closest(".it[data-ik]");if(!it)return;e.preventDefault();if(!it.classList.contains("psel")){clearP();setP(it,true)}pBar();pMenu(e.clientX,e.clientY);return}
   var ph=e.target.closest(".ph");if(!ph)return;
   e.preventDefault();
   if(!ph.classList.contains("sel")){S.sel={};allPh().forEach(function(p){setSel(p,false)});setSel(ph,true)}
   selBar();
-  var m=$("ctx");$("ctxdel").textContent="🗑 DELETE ("+Object.keys(S.sel).length+" फोटो)";
+  var m=$("ctx");$("ctxpaste").style.display=$("ctxclr").style.display="none";$("ctxdel").style.display="";$("ctxdel").textContent="🗑 DELETE ("+Object.keys(S.sel).length+" फोटो)";
   m.style.display="block";
   m.style.left=Math.max(0,Math.min(e.clientX,window.innerWidth-m.offsetWidth-6))+"px";
   m.style.top=Math.max(0,Math.min(e.clientY,window.innerHeight-m.offsetHeight-6))+"px";
@@ -752,6 +756,118 @@ $("rebox").onclick=function(e){
   else if(b.hasAttribute("data-q")){$("q").value=b.getAttribute("data-q");S.shown=100;render();$("listh").scrollIntoView({block:"start"});window.scrollBy(0,-80)}
 };
 
+
+/* ---------- प्रोडक्ट चुनना + क्लिपबोर्ड की फोटो सब चुने प्रोडक्ट में पेस्ट ---------- */
+var PASTE_SEC=90,C={fp:null,blob:null,at:0,init:false,away:false,ret:0,last:0},CK=null,pasting=false;
+var CKS=[];ls("kpm_ck","");
+function pickCK(){
+  var its=S.items;if(!its.length)return;var man=ls("kpm_ck")||"",sig=its.length+"|"+man;if(pickCK.s===sig)return;pickCK.s=sig;
+  var ks=Object.keys(its[0]);CK=man&&ks.indexOf(man)>=0?man:null;
+  var el=$("ckey");el.innerHTML="<option value=''>आइटम नाम के आखिर से (– के बाद)</option>"+ks.map(function(k){return"<option value='"+esc(k)+"'>कॉलम: "+esc(k)+"</option>"}).join("");el.value=CK||"";
+}
+/* आइटम का नाम "Neckband (Boat) – NECKBAND" हो तो आखिरी – के बाद वाला हिस्सा कैटेगरी है */
+function catOf(o){
+  if(CK)return String(o[CK]==null?"":o[CK]).trim();
+  var p=String(o.Item==null?"":o.Item).split(/\s+[-‐‑‒–—―−]\s+|\s*[‒–—―−]\s*/);
+  if(p.length>1)return p[p.length-1].trim();
+  var w=String(o.Item==null?"":o.Item).trim().split(/\s+/);return w.length>1?w[w.length-1]:"";
+}
+function inCat(o){var c=catOf(o).toLowerCase();return S.cat==="__none__"?c==="":c===S.cat}
+/* कैटेगरी = सिर्फ़ नाम के आखिर में लिखी (– के बाद वाली); आगे के नाम (कंपनी/मॉडल) कैटेगरी नहीं बनते */
+function fillCat(rows){
+  pickCK();
+  var m={},lab={},none=0;
+  rows.forEach(function(r){var c=catOf(r.o);if(!c){none++;return}var k=c.toLowerCase();m[k]=(m[k]||0)+1;if(!lab[k])lab[k]=c});
+  var ks=Object.keys(m).sort(),sig=CK+"|"+none+JSON.stringify(m);if(fillCat.s===sig)return;fillCat.s=sig;
+  var el=$("cat");el.innerHTML="<option value=''>सारी कैटेगरी ("+rows.length+")</option>"+ks.map(function(k){return"<option value='"+esc(k)+"'>"+esc(lab[k])+" ("+m[k]+")</option>"}).join("")+(none?"<option value='__none__'>(बिना कैटेगरी) ("+none+")</option>":"");
+  el.value=S.cat;if(el.value!==S.cat)S.cat=el.value;
+}
+$("ckey").onchange=function(){ls("kpm_ck",this.value);S.cat="";fillCat.s=null;clearP();render()};
+$("cat").onchange=function(){clearP();S.cat=this.value;S.shown=100;render()};
+function setP(it,on){var k=it.getAttribute("data-ik");if(on)S.psel[k]=1;else delete S.psel[k];it.classList.toggle("psel",on);var c=it.querySelector(".pck");if(c)c.checked=on}
+function clearP(){S.psel={};[].forEach.call(document.querySelectorAll(".it.psel"),function(it){setP(it,false)});pBar()}
+function fresh(){return !!(C.blob&&C.at&&Date.now()-C.at<=PASTE_SEC*1000)}
+function pBar(){
+  var n=Object.keys(S.psel).length,f=fresh();
+  $("pbar").style.display=S.pm?"flex":"none";$("pclr").style.display=n?"":"none";$("pn").textContent=n+" प्रोडक्ट चुने हैं";
+  $("pall").textContent="☑ इस लिस्ट के सब "+S.listN+" चुनो";$("ppaste").style.display=f?"":"none";
+  $("phint").textContent=f?"":(n?"फोटो कॉपी करें (1.5 मिनट के अंदर), फिर पेस्ट आएगा":"आइटम चुनें");
+  if($("ctxpaste").style.display!=="none"&&!f)$("ctxpaste").style.display="none";
+}
+function setMode(){document.body.classList.toggle("pm",S.pm);$("pm").textContent=S.pm?"चुनाव: 📦 प्रोडक्ट":"चुनाव: 🖼 फोटो";$("pm").className=S.pm?"p":""}
+$("pm").onclick=function(){S.pm=!S.pm;ls("kpm_pm",S.pm?"1":"0");S.sel={};S.psel={};setMode();hideMenu();if(S.pm)readClip().then(pBar);render()};
+$("pall").onclick=function(){filt(analyse()).forEach(function(r){S.psel[r.key]=1});render()};
+$("pclr").onclick=$("ctxclr").onclick=function(){hideMenu();clearP()};
+$("list").addEventListener("change",function(e){var c=e.target;if(c.classList.contains("pck")){setP(c.closest(".it"),c.checked);pBar()}});
+function fpOf(b){return Promise.all([b.slice(0,4096).arrayBuffer(),b.slice(Math.max(0,b.size-2048)).arrayBuffer()]).then(function(a){var h=2166136261;a.forEach(function(x){var u=new Uint8Array(x);for(var i=0;i<u.length;i++){h^=u[i];h=Math.imul(h,16777619)}});return b.size+":"+(h>>>0)})}
+function readClip(){
+  if(!navigator.clipboard||!navigator.clipboard.read)return Promise.resolve(null);
+  return navigator.clipboard.read().then(function(items){
+    var pick=null;
+    for(var i=0;i<items.length&&!pick;i++){var t=items[i].types.filter(function(x){return/^image\//.test(x)})[0];if(t)pick=[items[i],t]}
+    if(!pick){C.fp=null;C.blob=null;C.last=Date.now();C.init=true;return null}
+    return pick[0].getType(pick[1]).then(function(b){return fpOf(b).then(function(fp){
+      var n=Date.now();
+      if(!C.init)C.at=C.ret>0?C.ret:0;else if(fp!==C.fp)C.at=C.ret>C.last?C.ret:n;
+      C.init=true;C.fp=fp;C.blob=b;C.last=n;return b})});
+  }).catch(function(){return null});
+}
+function clipPoll(){
+  if(!navigator.permissions||!navigator.permissions.query)return;
+  navigator.permissions.query({name:"clipboard-read"}).then(function(p){if(p.state==="granted")readClip().then(pBar)},function(){});
+}
+function back(){if(C.away){C.away=false;C.ret=Date.now()}}
+window.addEventListener("blur",function(){C.away=true});
+window.addEventListener("focus",function(){back();if(S.pm)clipPoll()});
+document.addEventListener("visibilitychange",function(){if(document.hidden)C.away=true;else{back();if(S.pm)clipPoll()}});
+setInterval(function(){if(S.pm){if(document.hasFocus())clipPoll();pBar()}},3000);
+function pMenu(x,y){
+  var m=$("ctx"),n=Object.keys(S.psel).length;$("ctxdel").style.display="none";$("ctxclr").style.display="";$("ctxpaste").style.display="none";
+  $("ctxpaste").textContent="📋 फोटो पेस्ट करो ("+n+" प्रोडक्ट)";m.style.display="block";
+  m.style.left=Math.max(0,Math.min(x,window.innerWidth-m.offsetWidth-6))+"px";m.style.top=Math.max(0,Math.min(y,window.innerHeight-m.offsetHeight-6))+"px";
+  readClip().then(function(b){pBar();if(b&&fresh()&&m.style.display==="block")$("ctxpaste").style.display=""});
+}
+$("ctxpaste").onclick=$("ppaste").onclick=function(){hideMenu();doPaste()};
+function doPaste(){
+  if(pasting)return;var keys=Object.keys(S.psel).filter(function(k){return S.byKey[k]});if(!keys.length)return;
+  pasting=true;
+  readClip().then(function(b){
+    if(!b||!fresh()){pasting=false;pBar();alert("फोटो कॉपी नहीं है, या 1.5 मिनट से पुरानी है। फोटो दोबारा कॉपी करें।");return}
+    return pasteBlob(b,C.fp,keys);
+  }).catch(function(e){pasting=false;alert(e&&e.message||e)});
+}
+document.addEventListener("paste",function(e){
+  if(!S.pm||/^(text|search|password)$/.test((document.activeElement||{}).type||""))return;
+  var keys=Object.keys(S.psel).filter(function(k){return S.byKey[k]}),f=null;
+  [].forEach.call((e.clipboardData&&e.clipboardData.items)||[],function(i){if(!f&&/^image\//.test(i.type))f=i.getAsFile()});
+  if(!f||!keys.length||pasting)return;e.preventDefault();pasting=true;
+  fpOf(f).then(function(fp){
+    if(C.init&&fp===C.fp&&!fresh()){pasting=false;alert("यह फोटो 1.5 मिनट से पुरानी कॉपी की हुई है। फोटो दोबारा कॉपी करें।");return}
+    return pasteBlob(f,fp,keys)}).catch(function(e){pasting=false;alert(e&&e.message||e)});
+});
+/* हर प्रोडक्ट में फोटो सिर्फ़ एक बार: पहले से वैसी फोटो हो, या अभी कतार में/हाल में जोड़ी जा चुकी हो तो छोड़ दो */
+function pasteBlob(b,fp,keys){
+  var file=new File([b],"clipboard.png",{type:b.type||"image/png"}),rec=lj("kpm_pasted",{}),t=Date.now(),data;
+  return shrink(file).then(function(d){data=d;return hashImg(d)}).then(function(h){
+    var urls=[];keys.forEach(function(k){photosOf(S.byKey[k]).forEach(function(u){urls.push(u)})});
+    return hashAll(urls).then(function(){
+      var go=[],has=0,full=0,again=0;
+      keys.forEach(function(k){
+        var o=S.byKey[k],ph=photosOf(o),r=(rec[k]||[]).filter(function(x){return t-x.t<600000});rec[k]=r;
+        if(r.some(function(x){return x.fp===fp})||Q.some(function(q){return q.key===k&&q.type==="add"&&q.fp===fp})){again++;return}
+        if(h&&ph.some(function(u){var x=HC[urlId(u)];return x&&sameLook(x,h,"strict")})){has++;return}
+        if(ph.length>=10){full++;return}
+        go.push(k)});
+      pasting=false;
+      var skip=has+full+again,msg=skip?("\n\nछोड़ रहे हैं "+skip+": "+(has?has+" में यह फोटो पहले से है; ":"")+(again?again+" में अभी जोड़ी जा चुकी; ":"")+(full?full+" में 10 फोटो पूरी":"")):"";
+      if(!go.length){alert("किसी प्रोडक्ट में फोटो नहीं जुड़ी।"+msg);return}
+      if(!confirm(go.length+" प्रोडक्ट में यह फोटो जुड़ेगी (हर में एक बार)।"+msg+"\n\nजोड़ें?"))return;
+      go.forEach(function(k){(rec[k]=rec[k]||[]).push({fp:fp,t:t});push({type:"add",key:k,datas:[data],fp:fp})});
+      sj("kpm_pasted",rec);log("📋 पेस्ट: "+go.length+" प्रोडक्ट में फोटो जोड़ी","var(--ok)");clearP();render();
+    });
+  });
+}
+setMode();clipPoll();
 openDb().then(loadQ).then(function(){showPend();refresh();run()});
 })();
 </script>
