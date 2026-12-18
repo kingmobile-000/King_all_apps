@@ -25,7 +25,7 @@ header{background:linear-gradient(180deg,#e8260a,#ff4a18);padding:calc(8px + env
 .top{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#e8260a,#ff4a18);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
 .top h2{flex:1;margin:0;font-size:19px;line-height:1.25;word-break:break-word}
 .top button{background:rgba(255,255,255,.22);border:0;color:#fff;border-radius:10px;width:42px;height:42px;font-size:20px}
-#dl{flex:1;overflow:auto;padding:12px 12px 110px;display:grid;gap:10px;align-content:start}
+#dl{flex:1;overflow:auto;padding:12px 12px 170px;display:grid;gap:10px;align-content:start}
 .sc{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 4px rgba(0,0,0,.1);border-left:5px solid #cbd}
 .sc.lo{border-left-color:#16a34a;background:#f0fdf4}
 .sh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -76,6 +76,8 @@ body.bl>*:not(#lg):not(#wm){filter:blur(28px)}
 .lc{display:inline-block;margin-top:4px;background:#16a34a;color:#fff!important;font-weight:800;font-size:13px;text-decoration:none;border-radius:16px;padding:5px 12px}
 .lc.wa{background:#25d366;margin-left:6px;padding:4px 8px;vertical-align:bottom;line-height:0}
 #ad{z-index:35}
+.nb{flex:1 1 150px;min-width:0;border:2px dashed #ee1c1c;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;color:#c01010;cursor:pointer;background:#fff8f6;align-self:stretch;max-height:92px;overflow:hidden;word-break:break-word;white-space:pre-wrap;display:flex;flex-direction:column;justify-content:center;min-height:44px}.nb small{display:block;font-size:10px;color:#888;font-weight:700;letter-spacing:.3px;white-space:normal}
+.yn{border:0;border-radius:10px;padding:8px 14px;min-height:36px;font-weight:800;font-size:13px;color:#fff;cursor:pointer}
 </style></head><body class="lk">
 <header><div id="tg">KING MOBILE</div><div id="sub">🏷️ दुकान रेट तुलना</div></header>
 <div id="sbar"><div class="sw"><span>🔍</span><input id="q" type="search" placeholder="आइटम या दुकान खोजें" autocomplete="off"></div><button class="ib" id="mb" aria-label="Menu">☰</button></div>
@@ -85,7 +87,29 @@ body.bl>*:not(#lg):not(#wm){filter:blur(28px)}
 <button id="fab">＋ नया आइटम</button>
 
 <div class="ov" id="dt"><div class="top"><button id="bk">←</button><h2 id="dn"></h2><button id="di" title="आइटम हटाएँ">🗑</button></div>
-<div id="dl"></div><div class="bt"><button id="da">＋ दुकान का रेट जोड़ें</button></div></div>
+<div id="dl"></div><div class="bt"><button id="dw" style="background:#25d366;margin-bottom:8px">💬 सभी दुकानदारों को WhatsApp</button><button id="da">＋ दुकान का रेट जोड़ें</button></div></div>
+
+<div class="ov md" id="nt"><div class="sheet">
+<h3>📝 नोट / मैसेज लिखिए</h3>
+<div id="ntn" style="font-weight:800;font-size:16px"></div>
+<div id="ntp" style="margin:8px 0;font-size:13px;color:#555"></div>
+<textarea id="ntt" rows="5" placeholder="जैसे: गोल्डन कलर चाहिए, 8GB/128GB"></textarea>
+<div style="font-size:12px;color:#666;margin-top:4px">यही नोट + आइटम की पहली फ़ोटो दुकानदारों को जाएगी।</div>
+<div class="row2" style="margin-top:10px"><button id="ntx">बंद करें</button><button class="pb" id="nts" style="flex:2">💾 सेव करें</button></div>
+<button class="mi" id="nto" style="background:#25d366;color:#fff;border:0">📂 आइटम खोलकर WhatsApp भेजें</button>
+</div></div>
+
+<div class="ov md" id="wb"><div class="sheet">
+<h3>💬 सभी दुकानदारों को WhatsApp</h3>
+<div id="wbt" style="font-weight:800;font-size:16px"></div>
+<div id="wbp" style="margin:8px 0;font-size:13px;color:#555"></div>
+<div id="wbc" style="font-size:13px;font-weight:700;color:#15803d"></div>
+<label>📝 नोट (यही मैसेज में जाएगा)</label>
+<textarea id="wbn" rows="3" placeholder="जैसे: गोल्डन कलर चाहिए, 8GB/128GB"></textarea>
+<div class="er" id="wbm"></div>
+<div id="wbl" style="display:grid;gap:6px;margin-top:8px"></div>
+<div class="row2"><button id="wbx">बंद करें</button><button class="pb" id="wbs" style="flex:2">📤 सभी को भेजें</button></div>
+</div></div>
 
 <div class="ov md" id="fm"><div class="sheet">
 <h3 id="ft"></h3>
@@ -142,7 +166,7 @@ function srt(it){return it.s.slice().sort(function(a,b){return a.r-b.r||a.n.loca
 /* ---- overlays + back button ---- */
 function show(id){$(id).classList.add('on');history.pushState({},'')}
 function hide(id){if($(id).classList.contains('on'))history.back()}
-window.addEventListener('popstate',function(){['ad','ct','fm','mn','dt'].some(function(id){if($(id).classList.contains('on')){$(id).classList.remove('on');return true}})});
+window.addEventListener('popstate',function(){['wb','nt','ad','ct','fm','mn','dt'].some(function(id){if($(id).classList.contains('on')){$(id).classList.remove('on');return true}})});
 /* ---- home list ---- */
 function catOf(o){for(var k in o){if(/^\s*(categ|catg|cat\s*$)/i.test(k)){var v=cl(o[k]);if(v)return v}}return ''}
 function phOf(o){var p=String(o.Photo||'').split('|')[0].trim();return p?p.replace(/=w\d+$/,'=w160'):''}
@@ -194,16 +218,17 @@ RW=a;$('cnt').textContent=a.length+' आइटम';$('so').textContent=sort==='a
 var h=a.slice(0,shown).map(function(r,x){var p=r.m&&r.m.p,b=base(r),lw=low(r),c=r.m&&r.m.c,dt=lw?lw.t:(b?b.t:0);
 var c1=(c?'<div class="ct">'+esc(c)+'</div>':'')+(b&&(b.r||b.n)?'<div>'+(b.r?'<span class="bn">परचेज रेट</span> <span class="pr">₹'+f(b.r)+'</span> ':'')+(b.r&&r.m&&r.m.pr&&r.m.pd?'<div class="dt2'+dcls(r.m.pd)+'">📅 '+fd(r.m.pd)+' · '+ago(r.m.pd)+'</div>':'')+'<span class="bn">'+esc(b.n)+'</span></div>':'<div class="ik">'+(r.m?'परचेज रेट: शीट से नहीं आया':'अभी कोई रेट नहीं — खोलकर जोड़ें')+'</div>');
 var up=lw&&b&&b.r&&lw.r>=b.r;
-var c2='<div class="lw'+(up?' up':'')+'"><small>Low ₹ (सबसे कम)</small>'+(lw?'<div><b>₹'+f(lw.r)+'</b>'+(b&&b.r&&lw.r!==b.r?'<em>'+(lw.r<b.r?'−₹'+f(b.r-lw.r):'+₹'+f(lw.r-b.r))+'</em>':'')+'</div><div class="bn">'+esc(lw.n)+(lw.more?' +'+lw.more:'')+'</div>'+(lw.a?'<div class="la">📍 '+esc(lw.a)+'</div>':'')+(lw.m?'<a class="lc" href="tel:'+esc(lw.m.replace(/[^\d+]/g,''))+'">📞 '+esc(lw.m)+' · कॉल करें</a>'+wal(lw.m,rn(r)):''):'<div class="ik">—</div>')+'</div>';
+var c2='<div class="lw'+(up?' up':'')+'"><small>Low ₹ (सबसे कम)</small>'+(lw?'<div><b>₹'+f(lw.r)+'</b>'+(b&&b.r&&lw.r!==b.r?'<em>'+(lw.r<b.r?'−₹'+f(b.r-lw.r):'+₹'+f(lw.r-b.r))+'</em>':'')+'</div><div class="bn">'+esc(lw.n)+(lw.more?' +'+lw.more:'')+'</div>'+(lw.a?'<div class="la">📍 '+esc(lw.a)+'</div>':'')+(lw.m?'<a class="lc" href="tel:'+esc(lw.m.replace(/[^\d+]/g,''))+'">📞 '+esc(lw.m)+' · कॉल करें</a>':''):'<div class="ik">—</div>')+'</div>';
+var nt0=r.it?wbNote(r.it.i):'',c4=r.it?'<div class="nb" data-n="'+esc(r.it.i)+'">'+(nt0?'<small>📝 नोट (मैसेज में जाएगा)</small>'+esc(nt0):'<span>📝 नोट लिखें</span>')+'</div>':'';
 var c3=dt?'<div class="dt2'+dcls(dt)+'"><small>तारीख</small>'+fd(dt)+'<small>'+ago(dt)+'</small></div>':'';
-return '<div class="ic" data-i="'+(r.it?r.it.i:'')+'" data-x="'+x+'"><div class="ph">📦'+(p?'<img loading="lazy" src="'+esc(p)+'" onerror="this.remove()">':'')+'</div><div class="bd"><div class="in">'+esc(rn(r))+'</div><div class="rw"><div class="c1">'+c1+'</div><div class="c2">'+c2+'</div><div class="c3">'+c3+'</div></div></div></div>'}).join('');
+return '<div class="ic" data-i="'+(r.it?r.it.i:'')+'" data-x="'+x+'"><div class="ph">📦'+(p?'<img loading="lazy" src="'+esc(p)+'" onerror="this.remove()">':'')+'</div><div class="bd"><div class="in">'+esc(rn(r))+'</div><div class="rw"><div class="c1">'+c1+'</div><div class="c2">'+c2+'</div>'+c4+'<div class="c3">'+c3+'</div></div></div></div>'}).join('');
 if(a.length>shown)h+='<button class="mo" id="mo">और दिखाओ ('+(a.length-shown)+')</button>';
 $('list').innerHTML=h||'<div class="em">'+(DB.items.length||M.length?'कुछ नहीं मिला':'अभी कोई आइटम नहीं।<br>नीचे “＋ नया आइटम” दबाकर शुरू करें।')+'</div>'}
 function ctOpen(){var c={},n=0;M.forEach(function(m){if(m.c)c[m.c]=(c[m.c]||0)+1;n++});var k=Object.keys(c).sort(function(x,y){return x.localeCompare(y)});
 $('ctl').innerHTML='<button class="mi" data-c=""'+(CAT?'':' style="border-color:#ee1c1c;background:#fff4f0"')+'>📂 सभी ('+n+')</button>'+(k.length?k.map(function(x){return '<button class="mi" data-c="'+esc(x)+'"'+(x===CAT?' style="border-color:#ee1c1c;background:#fff4f0"':'')+'>'+esc(x)+' <small style="color:#777">('+c[x]+')</small></button>'}).join(''):'<div class="em">कैटेगरी अभी नहीं आई — नेट चेक करें</div>');show('ct')}
 /* ---- item detail ---- */
-function det(){var it=get(cur);if(!it)return;$('dn').textContent=it.n;var mq=mFor(it.n,it.k);$('da').textContent='＋ नई दुकान का रेट जोड़ें';var a=srt(it),m=a.length?a[0].r:0;
-$('dl').innerHTML=shc(it)+(a.length?a.map(function(s,k){var d=String(s.m||'').replace(/\D/g,'').slice(-10);return '<div class="sc'+(k?'':' lo')+'"><div class="sh"><div class="sn">'+(k+1)+'. '+esc(s.n)+(k?'':'<em>सबसे कम</em>')+(isB(s)?'<em style="background:#1d4ed8">🛒 परचेज</em>':'')+'</div><div class="sr">₹'+f(s.r)+'</div></div>'+(s.r>m?'<div class="sd">सबसे कम से +₹'+f(s.r-m)+' ज़्यादा</div>':'')+'<div class="sa">📍 '+esc(s.a)+'</div>'+(s.m?'<div class="sm"><a href="tel:'+esc(s.m)+'">📞 '+esc(s.m)+'</a>'+(d.length===10?'<a href="https://wa.me/91'+d+'" target="_blank" rel="noopener">💬 WhatsApp</a>':'')+'</div>':'')+'<div class="sb"><button data-e="'+s.i+'">✏️ बदलें</button><button data-x="'+s.i+'">🗑 हटाएँ</button><small>'+fd(s.t)+'</small></div></div>'}).join(''):'<div class="em">इस आइटम में अभी किसी दुकान का रेट नहीं है।<br>नीचे बटन से पहली दुकान जोड़ें।</div>')}
+function det(){var it=get(cur);if(!it)return;wbBtn();$('dn').textContent=it.n;var mq=mFor(it.n,it.k);$('da').textContent='＋ नई दुकान का रेट जोड़ें';var a=srt(it),m=a.length?a[0].r:0;
+$('dl').innerHTML=wbNoteCard(it)+shc(it)+(a.length?a.map(function(s,k){var d=String(s.m||'').replace(/\D/g,'').slice(-10);return '<div class="sc'+(k?'':' lo')+'"><div class="sh"><div class="sn">'+(k+1)+'. '+esc(s.n)+(k?'':'<em>सबसे कम</em>')+(isB(s)?'<em style="background:#1d4ed8">🛒 परचेज</em>':'')+'</div><div class="sr">₹'+f(s.r)+'</div></div>'+(s.r>m?'<div class="sd">सबसे कम से +₹'+f(s.r-m)+' ज़्यादा</div>':'')+'<div class="sa">📍 '+esc(s.a)+'</div>'+(s.m?'<div class="sm"><a href="tel:'+esc(s.m)+'">📞 '+esc(s.m)+'</a>'+(d.length===10?'<a href="https://wa.me/91'+d+'" target="_blank" rel="noopener">💬 WhatsApp</a>'+wbYn(it,s,d):'')+'</div>':'')+'<div class="sb"><button data-e="'+s.i+'">✏️ बदलें</button><button data-x="'+s.i+'">🗑 हटाएँ</button><small>'+fd(s.t)+'</small></div></div>'}).join(''):'<div class="em">इस आइटम में अभी किसी दुकान का रेट नहीं है।<br>नीचे बटन से पहली दुकान जोड़ें।</div>')}
 function open_(i){cur=i;det();show('dt');$('dl').scrollTop=0}
 /* ---- add / edit form ---- */
 var SH={};
@@ -326,7 +351,7 @@ document.addEventListener('contextmenu',function(e){e.preventDefault()});
 setInterval(function(){if(!document.hidden)sync()},30000);
 window.addEventListener('online',function(){sync();maybeRefresh()});window.addEventListener('online',sync);document.addEventListener('visibilitychange',function(){if(!document.hidden){sync();maybeRefresh()}});
 /* ---- events ---- */
-$('list').addEventListener('click',function(e){if(e.target.closest('a.lc'))return;if(e.target.id==='mo'){shown+=SZ;return list()}var c=e.target.closest('.ic');if(!c)return;if(c.dataset.i)open_(c.dataset.i);else{var r=RW[+c.dataset.x];if(r&&r.m){var ni={i:uid(),n:r.m.n,s:[],t:Date.now()};if(r.m.k)ni.k=r.m.k;DB.items.push(ni);open_(ni.i)}}});
+$('list').addEventListener('click',function(e){var nb=e.target.closest('.nb');if(nb){noteOpen(nb.dataset.n);return}if(e.target.closest('a.lc'))return;if(e.target.id==='mo'){shown+=SZ;return list()}var c=e.target.closest('.ic');if(!c)return;if(c.dataset.i)open_(c.dataset.i);else{var r=RW[+c.dataset.x];if(r&&r.m){var ni={i:uid(),n:r.m.n,s:[],t:Date.now()};if(r.m.k)ni.k=r.m.k;DB.items.push(ni);open_(ni.i)}}});
 $('dl').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.e)openF(cur,b.dataset.e);else if(b.dataset.x){var it=get(cur);if(confirm('यह दुकान इस आइटम से हटा दें?')&&pw()){it.s=it.s.filter(function(s){return s.i!==b.dataset.x});mark(cur);save();det();list()}}});
 $('q').addEventListener('input',function(){shown=SZ;list()});
 $('so').onclick=function(){sort=sort==='az'?'new':'az';list()};
@@ -350,6 +375,56 @@ if(b.dataset.k){if(confirm('इस फोन को लॉग आउट कर�
 else if(b.id==='adall'){if(confirm('बाकी सभी फोन लॉग आउट करें?'))adAct({act:'kickall'}).then(adLoad)}
 else if(b.dataset.u){if(confirm(b.dataset.u+' को हटाएँ? यह लॉग आउट भी हो जाएगा।'))adAct({act:'udel',n:b.dataset.u}).then(adLoad)}
 else if(b.id==='adadd'){var n=$('adn').value.replace(/\D/g,'').slice(-10);if(n.length<10)return toast('10 अंक का नंबर डालें');adAct({act:'uadd',n:n}).then(function(j){toast(j.ok?'नंबर जुड़ गया':'❌ '+(j.msg||'नहीं जुड़ा'));adLoad()})}});
+/* ---- WhatsApp: आइटम के दुकानदारों से पूछना (index.html वाला /admin/send + /admin/send-media सिस्टम) ---- */
+var WA_URL='https://demystify-trillion-cornstalk.ngrok-free.dev',WB={busy:0,rows:[],ph:'',it:null,warn:''},SEL={},NT=null;
+function wbPin(){try{return localStorage.getItem('kr_pin')||'1234'}catch(e){return '1234'}}
+function wbNotes(){try{return JSON.parse(localStorage.getItem('kr_note')||'{}')||{}}catch(e){return {}}}
+function wbNote(i){return wbNotes()[i]||''}
+function wbNoteSet(i,t){var o=wbNotes();if(t)o[i]=t;else delete o[i];try{localStorage.setItem('kr_note',JSON.stringify(o))}catch(e){}}
+function wbOn(it,d){return !(SEL[it.i]&&SEL[it.i][d]===false)}
+function wbShops(it){var seen={},out=[];srt(it).forEach(function(s){if(isB(s))return;var d=String(s.m||'').replace(/\D/g,'').slice(-10);if(!/^[6-9]\d{9}$/.test(d)||seen[d])return;seen[d]=1;out.push({m:d,n:s.n,st:'',sel:wbOn(it,d)})});return out}
+function wbYn(it,s,d){if(isB(s)||!/^[6-9]\d{9}$/.test(d))return '';var on=wbOn(it,d);return '<button class="yn" data-w="'+d+'" style="background:'+(on?'#16a34a':'#dc2626')+'">'+(on?'✅ YES':'❌ NO')+'</button>'}
+function wbBtn(){var it=get(cur);if(!it)return;var n=wbShops(it).filter(function(x){return x.sel}).length;$('dw').textContent='💬 WhatsApp भेजें ('+n+' दुकानदार)';$('dw').style.opacity=n?'1':'.55'}
+function wbNoteCard(it){var t=wbNote(it.i);return '<div class="nb" data-n="'+esc(it.i)+'" style="max-height:none">'+(t?'<small>📝 नोट (मैसेज में जाएगा) · बदलने के लिए दबाइए</small>'+esc(t):'<span>📝 नोट लिखें (जो मैसेज में जाना है)</span>')+'</div>'}
+function wbPhoto(it){var m=mFor(it.n,it.k),p=m&&m.p;return p?p.replace(/=w\d+$/,'=w800'):''}
+function wbPh(ph){return ph?'<img src="'+esc(ph)+'" alt="" style="max-width:100%;max-height:150px;border-radius:10px;display:block;margin-bottom:4px" onerror="this.outerHTML=\'⚠ फ़ोटो खुल नहीं रही\'">📷 पहली फ़ोटो मैसेज के साथ जाएगी':'📷 इस आइटम की फ़ोटो नहीं है — सिर्फ़ नोट वाला मैसेज जाएगा'}
+function wbText(it,sn,note,link){var L=['🌟 *स्वागत है आपका mykingsky.com में* 🌟','','नमस्ते '+sn+' जी 🙏','','mykingsky.com में हमें यह प्रोडक्ट चाहिए:','📦 *'+it.n+'*'];if(note)L.push('📝 '+note);if(link)L.push('📷 फ़ोटो: '+link);L.push('','❓ *क्या यह प्रोडक्ट आपके पास है?*','जवाब में लिखिए:','👉 *YES* – है (कृपया अपना रेट भी लिखें)','👉 *NO* – नहीं है','','⏰ _कृपया 10 से 15 मिनट के अंदर YES या NO में जवाब दे दीजिए।_','','धन्यवाद 🙏','🌐 mykingsky.com','📞 +919558222519');return L.join('\n')}
+function wbLoadImg(url){return new Promise(function(res){if(!url)return res(null);fetch(url,{mode:'cors'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){var fr=new FileReader();fr.onload=function(){var s=String(fr.result),i=s.indexOf(',');res({data:s.slice(i+1),mimetype:(b.type&&b.type.indexOf('image')===0)?b.type:'image/jpeg',filename:'item.jpg'})};fr.onerror=function(){res(null)};fr.readAsDataURL(b)}).catch(function(){res(null)})})}
+function wbPost(path,body,retry){body.pin=wbPin();return fetch(WA_URL+path,{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify(body)}).then(function(r){if(r.status===404)return {ok:false,error:'server में फ़ोटो वाला हिस्सा नहीं है',old:1};if(r.status===403&&!retry){var p=prompt('🔒 WhatsApp server का PIN डालिए');if(p===null||!p.trim())return {ok:false,error:'PIN नहीं डाला',stop:1};try{localStorage.setItem('kr_pin',p.trim())}catch(e){}return wbPost(path,body,1)}return r.json()}).catch(function(){return {ok:false,error:'server तक नहीं पहुँचे'}})}
+function wbDraw(){$('wbl').innerHTML=WB.rows.map(function(x){var st=x.st==='ok'?'<b style="color:#15803d">✔ गया'+(x.lk?' (फ़ोटो की जगह लिंक)':'')+'</b>':x.st==='fail'?'<b style="color:#dc2626">❌ '+esc(x.err||'नहीं गया')+'</b> <a href="https://wa.me/91'+x.m+'?text='+encodeURIComponent(x.txt||'')+'" target="_blank" rel="noopener" style="color:#1d4ed8;font-weight:700">हाथ से भेजें</a>':x.st==='go'?'⏳ भेज रहे हैं…':'<span style="color:#777">इंतज़ार</span>';return '<div class="sc" style="padding:8px 12px"><div class="sh"><div class="sn" style="font-size:14px">'+esc(x.n)+'</div><small>'+x.m+'</small></div><div style="font-size:13px;margin-top:2px">'+st+'</div>'+(x.lk&&x.why?'<div style="font-size:11px;color:#b45309;margin-top:3px;word-break:break-word">फ़ोटो न जाने का कारण: '+esc(x.why)+'</div>':'')+'</div>'}).join('')}
+function wbOpen(){var it=get(cur);if(!it)return;if(WB.busy&&WB.it===it){show('wb');return}
+var all=wbShops(it);if(!all.length)return toast('इस आइटम की किसी दुकान का मोबाइल नंबर नहीं है');
+var sh=all.filter(function(x){return x.sel});if(!sh.length)return toast('सभी दुकानदार NO पर हैं — जिसे भेजना है उसे YES कीजिए');
+WB.it=it;WB.rows=sh;WB.ph=wbPhoto(it);
+$('wbt').textContent=it.n;$('wbp').innerHTML=wbPh(WB.ph);
+var last=0;try{last=(JSON.parse(localStorage.getItem('kr_wb')||'{}'))[it.i]||0}catch(e){}
+$('wbc').textContent='👥 '+sh.length+' दुकानदारों को जाएगा (कुल '+all.length+' में से)'+(last&&fd(last)===fd(Date.now())?' · ⚠ आज इसी आइटम का मैसेज एक बार जा चुका है':'');
+$('wbn').value=wbNote(it.i);$('wbm').textContent='';$('wbs').disabled=false;$('wbs').textContent='📤 '+sh.length+' को भेजें';wbDraw();show('wb')}
+async function wbSend(){if(WB.busy)return;var it=WB.it,todo=WB.rows.filter(function(x){return x.st!=='ok'});if(!it||!todo.length)return;
+var note=$('wbn').value.trim().slice(0,600);wbNoteSet(it.i,note);list();
+if(!confirm(todo.length+' दुकानदारों को WhatsApp मैसेज जाएगा'+(WB.ph?' (फ़ोटो के साथ)':'')+(note?'':'\n⚠ नोट खाली है')+'।\nभेजें?'))return;
+WB.busy=1;$('wbs').disabled=true;$('wbs').textContent='⏳ भेज रहे हैं… (बंद मत कीजिए)';$('wbm').textContent='';
+var photo=null;if(WB.ph){$('wbm').textContent='⏳ फ़ोटो तैयार हो रही है…';photo=await wbLoadImg(WB.ph);$('wbm').textContent=photo?'':'⚠ फ़ोटो नहीं ली जा सकी — फ़ोटो के लिंक के साथ टेक्स्ट जाएगा'}
+var stop='';
+for(var i=0;i<todo.length&&!stop;i++){var x=todo[i];x.st='go';x.txt=wbText(it,x.n,note,(WB.ph&&!photo)?WB.ph:'');wbDraw();
+var j=photo?await wbPost('/admin/send-media',{mobile:x.m,text:x.txt,image:photo}):await wbPost('/admin/send',{mobile:x.m,text:x.txt});
+if(photo&&j&&!j.ok&&(j.old||/दिक्कत आई/.test(j.error||''))){x.why=String(j.error||'').slice(0,220);photo=null;$('wbm').textContent='⚠ फ़ोटो भेजने में WhatsApp की दिक्कत आई — फ़ोटो के लिंक के साथ टेक्स्ट जा रहा है';x.txt=wbText(it,x.n,note,WB.ph);j=await wbPost('/admin/send',{mobile:x.m,text:x.txt});if(j&&j.ok)x.lk=1}
+if(j&&j.ok)x.st='ok';else{x.st='fail';x.err=(j&&j.error)||'नहीं गया';if(j&&(j.code==='NOT_READY'||j.stop))stop=x.err}
+wbDraw();
+if(!stop&&i<todo.length-1)await new Promise(function(r){setTimeout(r,4000+Math.random()*4000)})}
+WB.rows.forEach(function(x){if(x.st==='go')x.st=''});wbDraw();
+var ok=WB.rows.filter(function(x){return x.st==='ok'}).length,left=WB.rows.length-ok;
+if(ok){try{var o=JSON.parse(localStorage.getItem('kr_wb')||'{}');o[it.i]=Date.now();localStorage.setItem('kr_wb',JSON.stringify(o))}catch(e){}}
+$('wbm').textContent=stop?'⚠ '+stop+' — रुक गया':(left?'⚠ '+left+' को नहीं गया':'✅ '+ok+' दुकानदारों को चला गया');
+WB.busy=0;$('wbs').disabled=!left;$('wbs').textContent=left?'🔁 जिन्हें नहीं गया उन्हें दोबारा भेजें':'✔ पूरा हुआ'}
+/* ---- नोट पॉपअप ---- */
+function noteOpen(i){var it=get(i);if(!it)return;NT=it;$('ntn').textContent=it.n;var ph=wbPhoto(it);$('ntp').innerHTML=wbPh(ph);$('ntt').value=wbNote(i);$('nto').style.display=$('dt').classList.contains('on')?'none':'block';show('nt');setTimeout(function(){$('ntt').focus()},250)}
+function noteSave(){if(!NT)return false;wbNoteSet(NT.i,$('ntt').value.trim().slice(0,600));list();if($('dt').classList.contains('on'))det();return true}
+$('nts').onclick=function(){if(noteSave()){hide('nt');toast('नोट सेव हो गया ✅')}};
+$('ntx').onclick=function(){hide('nt')};
+$('nto').onclick=function(){if(!noteSave())return;var id=NT.i;hide('nt');setTimeout(function(){open_(id)},220)};
+$('dl').addEventListener('click',function(e){var n=e.target.closest('.nb');if(n){noteOpen(n.dataset.n);return}var b=e.target.closest('button[data-w]');if(!b)return;var it=get(cur);if(!it)return;var d=b.dataset.w;SEL[it.i]=SEL[it.i]||{};SEL[it.i][d]=!wbOn(it,d);det()});
+$('dw').onclick=wbOpen;$('wbx').onclick=function(){hide('wb')};$('wbs').onclick=wbSend;
 if(AU)enter();
 })();
 </script></body></html>
