@@ -393,7 +393,28 @@ function wbLoadImg(url){return new Promise(function(res){if(!url)return res(null
 function wbPost(path,body,retry){body.pin=wbPin();return fetch(WA_URL+path,{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify(body)}).then(function(r){if(r.status===404)return {ok:false,error:'server में फ़ोटो वाला हिस्सा नहीं है',old:1};if(r.status===403&&!retry){var p=prompt('🔒 WhatsApp server का PIN डालिए');if(p===null||!p.trim())return {ok:false,error:'PIN नहीं डाला',stop:1};try{localStorage.setItem('kr_pin',p.trim())}catch(e){}return wbPost(path,body,1)}return r.json()}).catch(function(){return {ok:false,error:'server तक नहीं पहुँचे'}})}
 /* ---- online dakkhana (Google Apps Script) ko khabar: sirf tab jab message SAFALTA gaya ---- */
 var RELAY_URL='https://script.google.com/macros/s/AKfycbz3-AS8zSaIR9zjH2gsUOptwh6ypU6yWVmzkegjKSvmCzxiGjHJGNrgoITmZFz10XmtOA/exec',RELAY_KEY='8LSY2Thbos-mMSMr';
-function wbAgent(x){try{if(!RELAY_URL||RELAY_URL.indexOf('PASTE')>-1)return;fetch(RELAY_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:RELAY_KEY,mobile:x.m,name:x.n,address:x.a||''})}).catch(function(){})}catch(e){}}
+/* ---- contact outbox: naam+number+pura address pehle phone/PC me likh liya jata hai, phir tab tak bheja jata hai jab tak relay pakka na le le (network slow/band ho tab bhi) ---- */
+var CTQ_K='kr_ctq',ctqBusy=0;
+function ctqGet(){try{return JSON.parse(localStorage.getItem(CTQ_K)||'{}')||{}}catch(e){return {}}}
+function ctqSet(o){try{localStorage.setItem(CTQ_K,JSON.stringify(o))}catch(e){}}
+function ctqUpd(m,fn){var o=ctqGet();if(o[m]){fn(o[m],o)}ctqSet(o)}
+function ctqTO(p,ms){return Promise.race([p,new Promise(function(_,rj){setTimeout(function(){rj(new Error('timeout'))},ms)})])}
+function ctqPost(e){var body=JSON.stringify({key:RELAY_KEY,mobile:e.m,name:e.n,address:e.a||''}),hd={'Content-Type':'text/plain'};
+return ctqTO(fetch(RELAY_URL,{method:'POST',headers:hd,body:body,keepalive:true}),30000)
+.then(function(r){return r.json().then(function(j){return j&&j.ok?'ok':'bad'})})
+.catch(function(){if(navigator.onLine===false)return 'net';
+return ctqTO(fetch(RELAY_URL,{method:'POST',mode:'no-cors',headers:hd,body:body,keepalive:true}),30000).then(function(){return 'sent'}).catch(function(){return 'net'})})}
+function wbAgent(x){try{if(!RELAY_URL||RELAY_URL.indexOf('PASTE')>-1)return;var o=ctqGet();o[x.m]={m:x.m,n:x.n,a:x.a||'',t:Date.now(),s:0,l:0,nx:0};ctqSet(o);ctqFlush()}catch(e){}}
+async function ctqFlush(){if(ctqBusy)return;ctqBusy=1;try{var ks=Object.keys(ctqGet());
+for(var i=0;i<ks.length;i++){var e=ctqGet()[ks[i]];if(!e)continue;var now=Date.now();
+if(now-e.t>7*864e5){ctqUpd(e.m,function(v,o){delete o[v.m]});continue}
+if(e.nx&&e.nx>now)continue;
+var r=await ctqPost(e);
+ctqUpd(e.m,function(v,o){
+if(r==='ok'||r==='bad'){delete o[v.m]}
+else if(r==='sent'){v.s=(v.s||0)+1;if(v.s>=3)delete o[v.m];else v.nx=Date.now()+10*60000}
+else{v.l=Math.min((v.l||0)+1,10);v.nx=Date.now()+30000*v.l}})}}catch(x){}ctqBusy=0}
+setInterval(ctqFlush,30000);window.addEventListener('online',ctqFlush);document.addEventListener('visibilitychange',function(){if(!document.hidden)ctqFlush()});setTimeout(ctqFlush,2500);
 function wbDraw(){$('wbl').innerHTML=WB.rows.map(function(x){var st=x.st==='ok'?'<b style="color:#15803d">✔ गया'+(x.lk?' (फ़ोटो की जगह लिंक)':'')+'</b>':x.st==='fail'?'<b style="color:#dc2626">❌ '+esc(x.err||'नहीं गया')+'</b> <a href="https://wa.me/91'+x.m+'?text='+encodeURIComponent(x.txt||'')+'" target="_blank" rel="noopener" style="color:#1d4ed8;font-weight:700">हाथ से भेजें</a>':x.st==='go'?'⏳ भेज रहे हैं…':'<span style="color:#777">इंतज़ार</span>';return '<div class="sc" style="padding:8px 12px"><div class="sh"><div class="sn" style="font-size:14px">'+esc(x.n)+'</div><small>'+x.m+'</small></div><div style="font-size:13px;margin-top:2px">'+st+'</div>'+(x.lk&&x.why?'<div style="font-size:11px;color:#b45309;margin-top:3px;word-break:break-word">फ़ोटो न जाने का कारण: '+esc(x.why)+'</div>':'')+'</div>'}).join('')}
 function wbOpen(){var it=get(cur);if(!it)return;if(WB.busy&&WB.it===it){show('wb');return}
 var all=wbShops(it);if(!all.length)return toast('इस आइटम की किसी दुकान का मोबाइल नंबर नहीं है');
